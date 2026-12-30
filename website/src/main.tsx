@@ -1,4 +1,5 @@
 import '@fontsource-variable/heebo'
+import '@fontsource/gveret-levin'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'

@@ -19,6 +19,7 @@
 * { box-sizing: border-box; margin: 0; }
 body { font-size: 17px; line-height: 1.55; overflow-x: clip; }
 section, nav, footer { padding-inline: max(var(--side), calc((100vw - 1320px) / 2 + var(--side))) !important; }
+a, button, label, [role=switch] { -webkit-tap-highlight-color: transparent; }
 a, button { color: inherit; font: inherit; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 8px; }
 h1, h2 { font-weight: 600; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
@@ -48,8 +49,14 @@ nav { position: absolute; inset: 0 0 auto; z-index: 2; }
 .speech { position: relative; flex: 1; display: grid; place-items: center; width: min(100% - 48px, 860px); padding-top: clamp(76px, 13svh, 130px); color: #fff; }
 .speech p { font-size: clamp(25px, 3.5vw, 50px); line-height: 1.18; font-weight: 500; letter-spacing: -.02em; text-wrap: balance; }
 .label { display: block; margin-bottom: clamp(6px, 1.2svh, 14px); font-size: clamp(14px, 1.2vw, 17px); font-weight: 500; color: #ffffffd9; }
-.sound { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: clamp(20px, 4svh, 40px); padding: 0 20px 0 16px; border-radius: 22px; background: #ffffff26; color: #fff; font-size: 15px; font-weight: 500; backdrop-filter: blur(12px); transition: background .2s; }
+.sound { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: clamp(20px, 4svh, 40px); padding: 0 20px 0 16px; border-radius: 22px; background: #ffffff26; color: #fff; font-size: 15px; font-weight: 500; backdrop-filter: blur(12px); transition: background .2s, color .2s, transform .15s; }
 .sound:hover { background: #ffffff40; }
+.sound[aria-pressed=false] { background: #fff; color: #17181b; }
+.sound:active { transform: scale(.95); }
+.hint { position: absolute; inset-inline-start: calc(100% + 6px); bottom: 12px; display: flex; align-items: flex-start; gap: 5px; color: #fff; }
+.sound .hint svg { flex: none; width: 50px; margin-top: 6px; }
+[dir=rtl] .hint svg { transform: scaleX(-1); }
+.hint em { white-space: pre; font: 400 25px/.95 'Gveret Levin', cursive; text-align: start; rotate: -5deg; }
 .sound:focus-visible { outline-color: #fff; }
 .sound svg { width: 20px; }
 .button { display: inline-flex; align-items: center; min-height: 56px; padding: 0 30px; border-radius: 28px; background: var(--ink); color: var(--ground); font-weight: 600; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
@@ -99,5 +106,10 @@ footer a:hover { color: var(--ink); }
 @media (max-width: 860px) {
   .offline, .ways, .languages { grid-template-columns: 1fr; }
   section.ways { padding-inline: 12px !important; }
+}
+@media (max-width: 400px) {
+  .hint { gap: 3px; }
+  .sound .hint svg { width: 42px; }
+  .hint em { font-size: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

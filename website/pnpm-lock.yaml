@@ -14,6 +14,9 @@ importers:
       '@fontsource-variable/heebo':
         specifier: ^6.0.1
         version: 6.0.1
+      '@fontsource/gveret-levin':
+        specifier: ^6.0.0
+        version: 6.0.0
       motion:
         specifier: ^15.0.4
         version: 15.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -88,6 +91,9 @@ packages:
 
   '@fontsource-variable/heebo@6.0.1':
     resolution: {integrity: sha512-L5u01ycgq4a6NbKVD/i9Sn2fgIBDH73v/58UmsesT0hZxqbK81PE7vKHnvPF6cTq4a7wvAP3KPGmPiijwzsdvw==}
+
+  '@fontsource/gveret-levin@6.0.0':
+    resolution: {integrity: sha512-IhkaxvGDlZ2Qgs6GwTc6W4KXQwcEDO84An9a8oUaTgx3lli//zQXcNYIc1WsBlc2Wt4N4cgWysZJJo+hrHRrYw==}
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
@@ -613,6 +619,8 @@ snapshots:
   '@floating-ui/utils@0.2.13': {}
 
   '@fontsource-variable/heebo@6.0.1': {}
+
+  '@fontsource/gveret-levin@6.0.0': {}
 
   '@oxc-project/types@0.164.0': {}
 

@@ -3,6 +3,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { play } from '../audio'
 import { SiteLanguage, useCopy } from '../copy'
 import { direction, type Lang, languages } from '../languages'
+import { Hint } from './Hint'
 import { Horizon } from './Horizon'
 import { Sound } from './icons'
 
@@ -23,6 +24,7 @@ export function Conversation() {
   const others: Lang[] = mine === 'he' ? ['en', 'es', 'ru', 'it', 'de'] : ['es', 'de', 'it', 'he', 'ru']
   const [at, setAt] = useState({ lang: 0, beat: 0 })
   const [sound, setSound] = useState(false)
+  const [heard, setHeard] = useState(false)
   const [spread, setSpread] = useState(1.2)
   const level = useRef(0)
   const theirs = others[at.lang % others.length]
@@ -84,8 +86,9 @@ export function Conversation() {
         </AnimatePresence>
       </div>
       <button type="button" className="sound" aria-pressed={sound}
-        onClick={() => { setSound(!sound); setAt((x) => (sound ? x : { ...x, beat: 0 })) }}>
+        onClick={() => { setSound(!sound); setHeard(true); setAt((x) => (sound ? x : { ...x, beat: 0 })) }}>
         <Sound on={sound} />{sound ? t.mute : t.unmute}
+        <AnimatePresence>{!heard && <Hint key="hint">{t.hint}</Hint>}</AnimatePresence>
       </button>
     </div>
   )

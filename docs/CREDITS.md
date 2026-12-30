@@ -11,3 +11,4 @@ Tirgo's own code is Apache-2.0. It stands on these projects:
 | Other phonemes | [polyg2p](https://pypi.org/project/polyg2p/) | Apache-2.0 |
 | Inference | [ONNX Runtime](https://onnxruntime.ai) | MIT |
 | Typeface | [Heebo](https://github.com/OdedEzer/heebo) | OFL 1.1 |
+| Handwriting | [Gveret Levin](https://github.com/AlefAlefAlef/gveret-levin) | OFL 1.1 |
