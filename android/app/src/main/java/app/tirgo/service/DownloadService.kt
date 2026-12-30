@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 class DownloadService : Service() {
     companion object {
         private const val PROGRESS = 2
-        private const val RESULT = 3
+        const val RESULT = 3 // also "updated": opening the app clears it
         fun start(c: Context) { c.startForegroundService(Intent(c, DownloadService::class.java)) }
         fun clearResult(c: Context) = c.getSystemService(NotificationManager::class.java).cancel(RESULT)
     }

@@ -46,13 +46,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tirgo.BuildConfig
 import app.tirgo.R
 import app.tirgo.engine.Pair
 import app.tirgo.engine.UiState
+import app.tirgo.update.Step
+import app.tirgo.update.UpdateState
 
 /** Everything that can be changed, in one sheet. New languages apply when it closes. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable internal fun SettingsSheet(s: UiState, act: Actions, close: () -> Unit) {
+@Composable internal fun SettingsSheet(s: UiState, u: UpdateState, act: Actions, close: () -> Unit) {
     val p = LocalPalette.current
     var mine by rememberSaveable { mutableStateOf(s.pair.mine) }
     var theirs by rememberSaveable { mutableStateOf(s.pair.theirs) }
@@ -85,7 +88,17 @@ import app.tirgo.engine.UiState
             Choice(stringResource(R.string.voice), listOf("noa", "adam"), s.voice, { stringResource(if (it == "noa") R.string.voice_noa else R.string.voice_adam) }) { act.setVoice(it) }
             val ui = if (LocalLayoutDirection.current == LayoutDirection.Rtl) "he" else "en"
             Choice(stringResource(R.string.app_language), listOf("he", "en"), ui, { if (it == "he") "עברית" else "English" }) { if (it != ui) act.setAppLanguage(it) }
-            Spacer(Modifier.height(24.dp))
+            Choice(stringResource(R.string.updates), listOf(true, false), u.on == true && u.allowed, { stringResource(if (it) R.string.updates_on else R.string.updates_off) }) { act.setUpdates(it) }
+            val news = u.on == true && u.step != Step.Current
+            Row(Modifier.padding(top = 4.dp).clip(CircleShape).clickable(news && u.step != Step.Downloading, role = Role.Button) { act.update() }.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(when {
+                    !news -> stringResource(R.string.version, BuildConfig.VERSION_NAME)
+                    u.step == Step.Downloading -> stringResource(R.string.update_downloading, u.version, (u.progress * 100).toInt())
+                    u.step == Step.Installing -> stringResource(R.string.update_installing, u.version)
+                    else -> stringResource(R.string.update_tap, u.version)
+                }, fontSize = 14.sp, color = if (news) p.ink else p.soft)
+            }
+            Spacer(Modifier.height(20.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
             for ((label, open) in listOf(R.string.project to act.openProject, R.string.credits to act.openCredits)) {
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = open).heightIn(min = 52.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {

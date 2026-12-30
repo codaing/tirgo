@@ -59,4 +59,20 @@
     <string name="no_voice">text only</string>
     <string name="empty_body_text">Want to answer? Hold the orb and speak %1$s. The translation appears large on the screen.</string>
     <string name="release_text">Speak %1$s, and show them the screen</string>
+    <string name="updates">Automatic updates</string>
+    <string name="updates_title">Always the\nlatest version</string>
+    <string name="updates_body">Tirgo downloads every new version by itself, and you update with one tap. It needs one permission: turn on the switch on the next screen.</string>
+    <string name="updates_body_allowed">Tirgo downloads every new version by itself, and you update with one tap.</string>
+    <string name="updates_action">Turn on updates</string>
+    <string name="not_now">Not now</string>
+    <string name="updates_on">On</string>
+    <string name="updates_off">Off</string>
+    <string name="version">Version %1$s</string>
+    <string name="update_ready">Version %1$s is ready</string>
+    <string name="update_now">Update</string>
+    <string name="update_tap">Version %1$s is available. Tap to update</string>
+    <string name="update_downloading">Downloading version %1$s, %2$d%%</string>
+    <string name="update_installing">Installing version %1$s</string>
+    <string name="updated_title">Tirgo is now version %1$s</string>
+    <string name="updated_body">Tap to continue.</string>
 </resources>

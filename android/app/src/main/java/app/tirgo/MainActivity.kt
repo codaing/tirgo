@@ -24,6 +24,8 @@ import app.tirgo.service.ListenService
 import app.tirgo.ui.Actions
 import app.tirgo.ui.TirgoScreen
 import app.tirgo.ui.TirgoTheme
+import app.tirgo.update.Step
+import app.tirgo.update.Updater
 
 private const val PROJECT_URL = "https://github.com/thewh1teagle/tirgo"
 
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val engine = Engine.get(this)
+        val updater = Updater.get(this)
         if (savedInstanceState == null) engine.autoListen = true
         fun listen(on: Boolean) {
             engine.autoListen = on
@@ -70,17 +73,25 @@ class MainActivity : ComponentActivity() {
             listen = ::listen, press = engine::press, release = engine::release,
             setPair = engine::setPair, goBack = engine::goBack, setVoice = engine::setVoice, setLiveHear = engine::setLiveHear, setLiveTalk = engine::setLiveTalk, downloadMb = engine::downloadMb,
             setAppLanguage = { AppSettings(this).ui = it; recreate() },
+            setUpdates = { on ->
+                if (!on || updater.state.value.allowed) updater.turn(on) else {
+                    updater.want()
+                    startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", packageName, null)))
+                }
+            },
+            update = { if (updater.state.value.step == Step.Ready) updater.install() else updater.look(anyNetwork = true) },
             openProject = { open(PROJECT_URL) }, openCredits = { open("$PROJECT_URL/blob/main/docs/CREDITS.md") },
         )
         setContent {
             val state by engine.state.collectAsState()
-            LaunchedEffect(state.phase, state.pair, mic, onScreen) {
+            val updates by updater.state.collectAsState()
+            LaunchedEffect(state.phase, state.pair, mic, onScreen, updates.on == null) {
                 // Android lets the microphone service start only from a visible screen
-                if (onScreen && (state.phase == Phase.Ready || state.phase == Phase.Loading)) {
+                if (onScreen && updates.on != null && (state.phase == Phase.Ready || state.phase == Phase.Loading)) {
                     if (!mic) { if (!refused) askMic() } else if (state.phase == Phase.Ready && engine.autoListen) listen(true)
                 }
             }
-            TirgoTheme { TirgoScreen(state, micDenied = refused && !mic, actions) }
+            TirgoTheme { TirgoScreen(state, updates, micDenied = refused && !mic, actions) }
         }
     }
 
@@ -96,8 +107,14 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onStart() {
+        super.onStart()
+        Updater.get(this).shown()
+    }
+
     override fun onStop() {
         super.onStop()
+        Updater.get(this).hidden()
         Engine.get(this).release()
     }
 }

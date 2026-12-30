@@ -1,6 +1,7 @@
 package app.tirgo.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -76,8 +77,10 @@ import app.tirgo.R
 import app.tirgo.engine.Line
 import app.tirgo.engine.Phase
 import app.tirgo.engine.UiState
+import app.tirgo.update.Step
+import app.tirgo.update.UpdateState
 
-@Composable internal fun Talk(s: UiState, act: Actions, openSettings: () -> Unit) {
+@Composable internal fun Talk(s: UiState, u: UpdateState, act: Actions, openSettings: () -> Unit) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 28.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -86,6 +89,13 @@ import app.tirgo.engine.UiState
             val label = stringResource(R.string.settings)
             Canvas(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = openSettings).semantics { contentDescription = label }) {
                 for (y in -1..1) drawCircle(p.ink, 1.9.dp.toPx(), center.copy(y = center.y + y * 6.dp.toPx()))
+            }
+        }
+        AnimatedVisibility(u.on == true && (u.step == Step.Ready || u.step == Step.Installing) && !s.talking) {
+            Row(Modifier.padding(horizontal = 28.dp).fillMaxWidth().clip(CircleShape).background(p.line).clickable(u.step == Step.Ready, role = Role.Button, onClick = act.update)
+                .heightIn(min = 48.dp).padding(horizontal = 20.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Text(stringResource(if (u.step == Step.Ready) R.string.update_ready else R.string.update_installing, u.version), fontSize = 15.sp)
+                if (u.step == Step.Ready) Text(stringResource(R.string.update_now), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         val paused = s.phase == Phase.Ready && !s.listening && !s.talking

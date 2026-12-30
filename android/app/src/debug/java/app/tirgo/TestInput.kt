@@ -11,6 +11,7 @@ import java.nio.ByteOrder
 /** Plays files/bench/<file>.wav (16 kHz mono) into the engine in real time in place of the microphone; no file: microphone. */
 class TestInput : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
+        i.getStringExtra("updates")?.let { app.tirgo.update.Updater.get(c).run { source = it; look() }; return }
         val name = i.getStringExtra("file")
         if (name == null) { Engine.get(c).testInput = null; return }
         if (i.getBooleanExtra("headphones", false)) Engine.get(c).pretendHeadphones()

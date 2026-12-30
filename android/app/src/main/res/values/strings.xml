@@ -60,4 +60,20 @@
     <string name="no_voice">בלי קול</string>
     <string name="empty_body_text">רוצים לענות? החזיקו את הכדור ודברו %1$s. כשתעזבו, התרגום יופיע בגדול על המסך.</string>
     <string name="release_text">דברו %1$s, והתרגום יופיע על המסך</string>
+    <string name="updates">עדכונים אוטומטיים</string>
+    <string name="updates_title">תמיד בגרסה\nהכי חדשה</string>
+    <string name="updates_body">האפליקציה תוריד לבד כל גרסה חדשה, ותעדכנו בלחיצה. צריך אישור אחד: במסך הבא, הפעילו את המתג.</string>
+    <string name="updates_body_allowed">האפליקציה תוריד לבד כל גרסה חדשה, ותעדכנו בלחיצה.</string>
+    <string name="updates_action">הפעלת עדכונים</string>
+    <string name="not_now">לא עכשיו</string>
+    <string name="updates_on">פעילים</string>
+    <string name="updates_off">כבויים</string>
+    <string name="version">גרסה %1$s</string>
+    <string name="update_ready">גרסה %1$s מוכנה</string>
+    <string name="update_now">עדכון</string>
+    <string name="update_tap">גרסה %1$s זמינה. לחצו כדי לעדכן</string>
+    <string name="update_downloading">מוריד את גרסה %1$s, %2$d%%</string>
+    <string name="update_installing">מתקין את גרסה %1$s</string>
+    <string name="updated_title">עודכנו לגרסה %1$s</string>
+    <string name="updated_body">לחצו כדי להמשיך.</string>
 </resources>

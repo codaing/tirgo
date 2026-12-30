@@ -161,6 +161,14 @@ class Engine private constructor(private val context: Context) {
         }
     }
 
+    /** After an update of the app. [begun] runs once the download has. */
+    fun downloadMissing(begun: () -> Unit) = loader.execute {
+        if (ui.value.phase == Phase.NeedsModels) {
+            download()
+            try { begun() } catch (e: RuntimeException) { Log.w(TAG, "cannot download in the background", e) }
+        }
+    }
+
     private fun failed(e: Exception) {
         Log.e(TAG, "engine", e)
         ui.update { it.copy(phase = Phase.Failed, error = e.message ?: e.toString()) }

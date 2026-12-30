@@ -46,22 +46,24 @@ import app.tirgo.engine.Lang
 import app.tirgo.engine.Pair
 import app.tirgo.engine.Phase
 import app.tirgo.engine.UiState
+import app.tirgo.update.UpdateState
 
 class Actions(val download: () -> Unit, val allowMic: () -> Unit, val listen: (Boolean) -> Unit, val press: () -> Unit, val release: () -> Unit,
     val setPair: (Pair) -> Unit, val goBack: () -> Unit, val setVoice: (String) -> Unit, val setLiveHear: (Boolean) -> Unit, val setLiveTalk: (Boolean) -> Unit, val downloadMb: (Lang) -> Int,
-    val setAppLanguage: (String) -> Unit, val openProject: () -> Unit, val openCredits: () -> Unit)
+    val setAppLanguage: (String) -> Unit, val setUpdates: (Boolean) -> Unit, val update: () -> Unit, val openProject: () -> Unit, val openCredits: () -> Unit)
 
 @Composable internal fun name(l: Lang) = l.name(LocalConfiguration.current.locales[0])
 
 internal fun android.content.Context.languageName(l: Lang) = l.name(resources.configuration.locales[0])
 
-private enum class Stage { Hello, Models, Downloading, Failed, Mic, Talk }
+private enum class Stage { Hello, Updates, Models, Downloading, Failed, Mic, Talk }
 
-@Composable fun TirgoScreen(s: UiState, micDenied: Boolean, act: Actions) {
+@Composable fun TirgoScreen(s: UiState, u: UpdateState, micDenied: Boolean, act: Actions) {
     val p = LocalPalette.current
     var sheet by rememberSaveable { mutableStateOf(false) }
     val stage = when {
         s.phase == Phase.Welcome -> Stage.Hello
+        u.on == null -> Stage.Updates // also once for those who had the app before it could update itself
         s.phase == Phase.NeedsModels -> Stage.Models
         s.phase == Phase.Downloading -> Stage.Downloading
         s.phase == Phase.Failed -> Stage.Failed
@@ -71,7 +73,9 @@ private enum class Stage { Hello, Models, Downloading, Failed, Mic, Talk }
     Crossfade(stage, Modifier.fillMaxSize().background(p.ground).safeDrawingPadding(), tween(400), label = "stage") {
         when (it) {
             Stage.Hello -> Onboarding(act)
-            Stage.Talk -> Talk(s, act) { sheet = true }
+            Stage.Updates -> Welcome(stringResource(R.string.updates_title), stringResource(if (u.allowed) R.string.updates_body_allowed else R.string.updates_body),
+                stringResource(R.string.updates_action), { act.setUpdates(true) }, second = stringResource(R.string.not_now), onSecond = { act.setUpdates(false) })
+            Stage.Talk -> Talk(s, u, act) { sheet = true }
             Stage.Models -> Welcome(stringResource(R.string.models_title, name(s.pair.mine), name(s.pair.theirs)),
                 when {
                     s.spaceMb > 0 -> stringResource(R.string.no_space, s.spaceMb)
@@ -85,7 +89,7 @@ private enum class Stage { Hello, Models, Downloading, Failed, Mic, Talk }
             Stage.Failed -> Welcome(stringResource(R.string.failed_title), stringResource(R.string.failed_body), mood = Mood.Still)
         }
     }
-    if (sheet) SettingsSheet(s, act) { sheet = false }
+    if (sheet) SettingsSheet(s, u, act) { sheet = false }
 }
 
 /** Everything before the first conversation: one orb, one sentence, one action. */
