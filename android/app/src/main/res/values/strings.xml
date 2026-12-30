@@ -20,6 +20,7 @@
     <string name="failed_body">סגרו את האפליקציה ופתחו אותה שוב. אם זה חוזר, מחקו אותה והתקינו מחדש.</string>
     <string name="hold">החזיקו כדי לדבר</string>
     <string name="release">דברו %1$s, ועזבו כדי להשמיע</string>
+    <string name="release_live">דברו %1$s, והתרגום נשמע תוך כדי</string>
     <string name="playing">משמיע את התרגום</string>
     <string name="pause">השהיית האזנה</string>
     <string name="resume">המשך האזנה</string>
@@ -39,6 +40,12 @@
     <string name="settings">הגדרות</string>
     <string name="my_language">השפה שלי</string>
     <string name="their_language">הצד השני מדבר</string>
+    <string name="live_hear">כשמדברים אליי, להשמיע לי</string>
+    <string name="live_talk">כשאני מדבר, להשמיע להם</string>
+    <string name="live_on">תוך כדי הדיבור</string>
+    <string name="live_hear_off">אחרי כל משפט</string>
+    <string name="live_talk_off">כשאני עוזב</string>
+    <string name="live_hear_note">תוך כדי הדיבור עובד עם אוזניות. ברמקול התרגום מחכה לסוף המשפט, כדי לא לפספס מילים.</string>
     <string name="voice">קול</string>
     <string name="voice_noa">נשי</string>
     <string name="voice_adam">גברי</string>

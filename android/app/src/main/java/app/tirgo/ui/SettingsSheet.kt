@@ -83,6 +83,9 @@ import app.tirgo.engine.UiState
             // choosing the other side's language swaps the two
             Choice(stringResource(R.string.my_language), Lang.entries, mine, { name(it) }, size) { if (it == theirs) theirs = mine; mine = it }
             Choice(stringResource(R.string.their_language), Lang.entries, theirs, { name(it) }, size) { if (it == mine) mine = theirs; theirs = it }
+            Choice(stringResource(R.string.live_hear), listOf(true, false), s.liveHear, { stringResource(if (it) R.string.live_on else R.string.live_hear_off) }) { act.setLiveHear(it) }
+            if (s.liveHear) Text(stringResource(R.string.live_hear_note), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
+            Choice(stringResource(R.string.live_talk), listOf(true, false), s.liveTalk, { stringResource(if (it) R.string.live_on else R.string.live_talk_off) }) { act.setLiveTalk(it) }
             Choice(stringResource(R.string.voice), listOf("noa", "adam"), s.voice, { stringResource(if (it == "noa") R.string.voice_noa else R.string.voice_adam) }) { act.setVoice(it) }
             val ui = if (LocalLayoutDirection.current == LayoutDirection.Rtl) "he" else "en"
             Choice(stringResource(R.string.app_language), listOf("he", "en"), ui, { if (it == "he") "עברית" else "English" }) { if (it != ui) act.setAppLanguage(it) }

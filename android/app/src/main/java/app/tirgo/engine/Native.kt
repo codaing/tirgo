@@ -14,6 +14,8 @@ object Native {
     external fun mtCore(path: String): Long
     external fun mtLoad(core: Long, dir: String, src: String, dst: String, threads: Int): Long
     external fun mtFree(translator: Long)
+    /** "<whole translation>\n<part to say now>" of a sentence that is still being said; see native/src/live.rs. */
+    external fun mtLive(tr: Long, text: String, fresh: Boolean, done: Boolean, ctrl: Int): String
     external fun mtTranslate(translator: Long, text: String, beam: Int, ctrl: Int): String
     external fun g2pLoad(dir: String): Long
     external fun g2p(g2p: Long, text: String, lang: String): String

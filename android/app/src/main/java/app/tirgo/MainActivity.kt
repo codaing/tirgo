@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
                 else startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
             },
             listen = ::listen, press = engine::press, release = engine::release,
-            setPair = engine::setPair, goBack = engine::goBack, setVoice = engine::setVoice, downloadMb = engine::downloadMb,
+            setPair = engine::setPair, goBack = engine::goBack, setVoice = engine::setVoice, setLiveHear = engine::setLiveHear, setLiveTalk = engine::setLiveTalk, downloadMb = engine::downloadMb,
             setAppLanguage = { AppSettings(this).ui = it; recreate() },
             openProject = { open(PROJECT_URL) }, openCredits = { open("$PROJECT_URL/blob/main/docs/CREDITS.md") },
         )

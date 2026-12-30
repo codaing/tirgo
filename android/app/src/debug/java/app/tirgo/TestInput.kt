@@ -13,6 +13,7 @@ class TestInput : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val name = i.getStringExtra("file")
         if (name == null) { Engine.get(c).testInput = null; return }
+        if (i.getBooleanExtra("headphones", false)) Engine.get(c).pretendHeadphones()
         val b = File(c.filesDir, "bench/$name.wav").readBytes()
         val from = (12 until b.size - 4).first { String(b, it, 4) == "data" } + 8
         val s = ByteBuffer.wrap(b, from, b.size - from).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()

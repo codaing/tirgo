@@ -25,6 +25,14 @@ class Settings(context: Context) {
     var voice: String
         get() = p.getString("voice", null) ?: "noa"
         set(v) = p.edit().putString("voice", v).apply()
+    /** What the other side says is heard in the headphones while they are still speaking, not after each sentence. */
+    var liveHear: Boolean
+        get() = p.getBoolean("live_hear", true)
+        set(v) = p.edit().putBoolean("live_hear", v).apply()
+    /** What the owner says is played while the button is still held, not after it is released. */
+    var liveTalk: Boolean
+        get() = p.getBoolean("live_talk", false)
+        set(v) = p.edit().putBoolean("live_talk", v).apply()
     /** The app's own language, whatever the phone's: "he" or "en". */
     var ui: String
         get() = p.getString("ui", null) ?: "he"

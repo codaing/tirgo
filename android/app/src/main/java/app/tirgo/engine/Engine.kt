@@ -7,12 +7,14 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
 import android.util.Log
 import java.io.File
 import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
+import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +28,8 @@ data class Line(val id: Long, val mine: Boolean, val source: String, val target:
 data class UiState(
     val pair: Pair,
     val voice: String,
+    val liveHear: Boolean,
+    val liveTalk: Boolean,
     val phase: Phase = Phase.Loading,
     val canGoBack: Boolean = false, // the previous languages are still on the phone
     val downloadMb: Int = 0,
@@ -43,7 +47,7 @@ data class UiState(
 /**
  * microphone -> recognition -> translation -> speech -> output, one thread each, so a slow stage never drops audio.
  * Listening (theirs -> mine) goes to the headphones when there are any; push-to-talk (mine -> theirs) always goes to
- * the speaker, after the button is released.
+ * the speaker, after the button is released. Live: a sentence is spoken in parts while it is still being said.
  */
 class Engine private constructor(private val context: Context) {
     companion object {
@@ -62,11 +66,11 @@ class Engine private constructor(private val context: Context) {
         class Load(val pair: Pair, val done: () -> Unit) : Input
     }
     private sealed interface Work { class Load(val pair: Pair, val done: () -> Unit) : Work }
-    private class Job(val from: Lang, val to: Lang, val id: Long, val mine: Boolean, val text: String, val final: Boolean, val aloud: Boolean, val epoch: Int, val at: Long) : Work
-    private class Clip(val mine: Boolean, val pcm: FloatArray, val epoch: Int, val at: Long)
+    private class Job(val from: Lang, val to: Lang, val id: Long, val mine: Boolean, val text: String, val final: Boolean, val aloud: Boolean, val live: Boolean, val epoch: Int, val at: Long) : Work
+    private class Clip(val mine: Boolean, val live: Boolean, val pcm: FloatArray, val epoch: Int, val at: Long)
 
     private val settings = Settings(context)
-    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, if (it.welcomed) Phase.Loading else Phase.Welcome) })
+    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome) })
     val state: StateFlow<UiState> = ui
 
     private val store = ModelStore(context)
@@ -83,6 +87,8 @@ class Engine private constructor(private val context: Context) {
 
     /** Debug builds feed recorded audio through here instead of the microphone. */
     @Volatile var testInput: ((FloatArray) -> Unit)? = null
+    /** Debug builds: behave as if headphones were connected. */
+    fun pretendHeadphones() = ui.update { it.copy(headphones = true) }
 
     /** Listening starts by itself, unless the user paused it. */
     @Volatile var autoListen = true
@@ -113,6 +119,16 @@ class Engine private constructor(private val context: Context) {
     fun setVoice(voice: String) {
         settings.voice = voice
         ui.update { it.copy(voice = voice) }
+    }
+
+    fun setLiveHear(on: Boolean) {
+        settings.liveHear = on
+        ui.update { it.copy(liveHear = on) }
+    }
+
+    fun setLiveTalk(on: Boolean) {
+        settings.liveTalk = on
+        ui.update { it.copy(liveTalk = on) }
     }
 
     private fun prepare() {
@@ -210,18 +226,23 @@ class Engine private constructor(private val context: Context) {
             var floor = 1f // the room's noise: falls at once, rises about 13% a second
             val buf = FloatArray(RATE / 25) // 40 ms, the recognizer's own step
             var rec: AudioRecord? = null
+            var echo = false // the phone speaks while the user does: its own voice is taken out of the recording
             try {
-                if (test == null) {
-                    rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO,
+                fun open() {
+                    rec?.release()
+                    rec = AudioRecord(if (echo) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO,
                         AudioFormat.ENCODING_PCM_FLOAT, RATE * 4).apply {
                         // the phone's own microphone: a Bluetooth one would drop the headphones to call quality
                         preferredDevice = context.getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_INPUTS)
                             .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }
+                        if (echo && AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(audioSessionId)?.enabled = true
                         startRecording()
                     }
                 }
                 while (capturing) {
                     if (test != null) test(buf) else {
+                        val both = ui.value.let { it.talking && it.liveTalk }
+                        if (rec == null || both != echo) { echo = both; open() }
                         val n = rec!!.read(buf, 0, buf.size, AudioRecord.READ_BLOCKING)
                         if (n < 0) throw IllegalStateException("microphone error $n")
                         if (n < buf.size) buf.fill(0f, n)
@@ -261,6 +282,8 @@ class Engine private constructor(private val context: Context) {
         var id = System.currentTimeMillis()
 
         fun handle(events: String, aloud: Boolean) {
+            // on the speaker the microphone is off while the phone talks: live, the other side's next words would be lost
+            val live = aloud && ui.value.let { if (mine) it.liveTalk else it.liveHear && it.headphones }
             for (e in events.lineSequence()) {
                 val text = e.drop(2).trim()
                 if (text.none { it.isLetterOrDigit() }) continue
@@ -269,7 +292,7 @@ class Engine private constructor(private val context: Context) {
                 show(id, mine) { it.copy(source = text) }
                 if (final) toTranslate.removeIf { it is Job && !it.final }
                 else if (toTranslate.isNotEmpty()) continue // busy: a newer one follows shortly
-                toTranslate += Job(if (mine) pair.mine else pair.theirs, if (mine) pair.theirs else pair.mine, id, mine, text, final, aloud && final, epoch.get(), System.nanoTime())
+                toTranslate += Job(if (mine) pair.mine else pair.theirs, if (mine) pair.theirs else pair.mine, id, mine, text, final, aloud && (final || live), live, epoch.get(), System.nanoTime())
                 if (final) id++
             }
         }
@@ -310,6 +333,7 @@ class Engine private constructor(private val context: Context) {
         val core = Native.mtCore(File(dir, "core.ttpack").path)
         var pair: Pair? = null
         val loaded = HashMap<Lang, Long>() // by the language translated from
+        var live = 0L // the sentence being spoken in parts
         while (true) {
             val j = when (val w: Work = toTranslate.take()) {
                 is Work.Load -> {
@@ -326,9 +350,20 @@ class Engine private constructor(private val context: Context) {
                 is Job -> w
             }
             if (setOf(j.from, j.to) != setOf(pair?.mine, pair?.theirs)) continue // said before the languages changed
-            val t = Native.mtTranslate(loaded.getValue(j.from), j.text, if (j.final) 4 else 1, 0)
+            val tr = loaded.getValue(j.from)
+            val t: String
+            val say: String
+            if (j.live || j.id == live) { // what was already said stays, whatever changed since
+                val r = Native.mtLive(tr, j.text, j.id != live, j.final, 0).split('\n')
+                live = if (j.final) 0 else j.id
+                t = r[0]
+                say = r[1].let { if (!j.final && it.lastOrNull()?.isLetterOrDigit() == true) "$it," else it } // the voice stays up
+            } else {
+                t = Native.mtTranslate(tr, j.text, if (j.final) 4 else 1, 0)
+                say = t
+            }
             ui.update { s -> s.copy(lines = s.lines.map { if (it.id == j.id && !it.done) it.copy(target = t, done = j.final) else it }) }
-            if (j.aloud) for (p in split(t)) toSpeak += Job(j.from, j.to, j.id, j.mine, p, true, true, j.epoch, j.at)
+            if (j.aloud && say.any { it.isLetterOrDigit() }) for (p in split(say)) toSpeak += Job(j.from, j.to, j.id, j.mine, p, true, true, j.live, j.epoch, j.at)
         }
     }
 
@@ -357,17 +392,28 @@ class Engine private constructor(private val context: Context) {
             try {
                 tts.voice = ui.value.voice
                 val speed = 1f + .08f * minOf(toSpeak.size, 3) // catch up with a fast speaker
-                val pcm = tts.synthesize(j.text, j.to.code, speed = speed) { j.epoch != epoch.get() } ?: continue
-                if (pcm.isNotEmpty()) toPlay.put(Clip(j.mine, pcm, j.epoch, j.at))
+                val began = System.nanoTime()
+                val whole = tts.synthesize(j.text, j.to.code, speed = speed) { j.epoch != epoch.get() } ?: continue
+                val pcm = if (j.live) trim(whole) else whole
+                Log.i(TAG, "voice: ${whole.size * 10 / BlueTts.RATE / 10f} s, ${pcm.size * 10 / BlueTts.RATE / 10f} s without silence, made in ${(System.nanoTime() - began) / 1_000_000} ms")
+                if (pcm.isNotEmpty()) toPlay.put(Clip(j.mine, j.live, pcm, j.epoch, j.at))
             } catch (e: Exception) { Log.e(TAG, "speech for '${j.text}'", e) }
         }
+    }
+
+    /** The parts of one sentence follow each other closely: without the silence the voice puts around each. */
+    private fun trim(pcm: FloatArray): FloatArray {
+        val first = pcm.indexOfFirst { abs(it) > .01f }
+        if (first < 0) return FloatArray(0)
+        val last = pcm.indexOfLast { abs(it) > .01f }
+        return pcm.copyOfRange(maxOf(0, first - BlueTts.RATE / 50), minOf(pcm.size, last + BlueTts.RATE / 20))
     }
 
     private fun play() {
         while (true) {
             val c = toPlay.take()
-            while (ui.value.talking && c.epoch == epoch.get()) Thread.sleep(10) // the translation waits for the release
-            val loud = c.mine || speaker.headphones() == null
+            while (ui.value.talking && !(c.mine && c.live) && c.epoch == epoch.get()) Thread.sleep(10) // the translation waits for the release
+            val loud = c.mine || !ui.value.headphones
             // on the speaker we cannot hear while we talk: let the other side finish first
             val patience = System.nanoTime() + 12_000_000_000L
             while (loud && !c.mine && c.epoch == epoch.get() && System.nanoTime() - heardAt < 700_000_000L && System.nanoTime() < patience) Thread.sleep(20)

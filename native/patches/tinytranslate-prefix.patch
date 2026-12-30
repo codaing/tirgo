@@ -1,0 +1,64 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index cccdb2b..68b63fc 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -481,6 +481,27 @@ impl Translator {
+         })
+     }
+ 
++    /// Translate one plain sentence whose translation already starts with `prefix`; returns all its tokens.
++    pub fn continue_from(&self, text: &str, prefix: &[u32], beam: usize, ctrl_mask: u16) -> Vec<u32> {
++        self.with_threads(|| {
++            let (src_ids, _) = encode_chunk_ids(self, text, false);
++            let taps = self.enc.encode(&self.core, &src_ids);
++            let cross = self.dec.precompute_cross_kv(&self.core, &taps, src_ids.len());
++            drop(taps);
++            let budget = auto_token_budget(src_ids.len(), 0, self.dec.cfg.max_len).max(prefix.len() + 16);
++            let mut st = self.dec.init_beam_from_cross(cross, beam, budget, DEFAULT_LENGTH_PENALTY, script::mask(self.tgt_lang(), ctrl_mask));
++            st.prefix = prefix.to_vec();
++            while self.dec.beam_step(&self.core, &mut st) {}
++            st.into_best_tokens()
++        })
++    }
++
++    /// The text of tokens from [`Translator::continue_from`] for the same source text.
++    pub fn render(&self, text: &str, ids: &[u32], ctrl_mask: u16) -> String {
++        let (_, emap) = encode_chunk_ids(self, text, false);
++        restore_direction(self, &self.dec.tokenizer.decode(ids), &emap, ctrl_mask)
++    }
++
+     /// Translate with default options (beam=4, plain or HTML).
+     pub fn translate(&self, text: &str, is_html: bool) -> String {
+         self.translate_with_options(text, TranslateOptions { is_html, ..Default::default() })
+diff --git a/src/model.rs b/src/model.rs
+index 8431eb7..b118976 100644
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -3218,6 +3218,8 @@ pub struct BeamDecodeState {
+     cur_toks: Vec<u32>,
+     cands: Vec<(f32, usize, u32)>,
+     use_cnt: Vec<usize>,
++    /// The output starts with these tokens; the search begins after them.
++    pub prefix: Vec<u32>,
+ }
+ 
+ impl BeamDecodeState {
+@@ -3303,6 +3305,7 @@ impl LangDecoder {
+             cur_toks: Vec::with_capacity(beam_size),
+             cands: Vec::with_capacity(beam_size * beam_size),
+             use_cnt: vec![0; beam_size],
++            prefix: Vec::new(),
+         }
+     }
+ 
+@@ -3406,6 +3409,10 @@ impl LangDecoder {
+ 
+         st.cands.sort_by(|a, c| c.0.partial_cmp(&a.0).unwrap_or(core::cmp::Ordering::Equal));
+         st.cands.truncate(beam_size);
++        if let Some(&tid) = st.prefix.get(step) {
++            st.cands.clear();
++            st.cands.push((0.0, 0, tid)); // one beam until the prefix is written
++        }
+ 
+         st.use_cnt.clear();
+         st.use_cnt.resize(st.beams.len(), 0);

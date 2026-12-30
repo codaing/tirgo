@@ -1,12 +1,19 @@
 //! JNI bridge: tinyasr (speech -> text), tinytranslate (text -> text), polyg2p (English -> IPA).
 //! Handles are raw pointers owned by Kotlin; each is used from one thread at a time.
+mod live;
+
 use jni::objects::{JFloatArray, JObject, JString};
-use jni::sys::{jint, jlong, jstring};
+use jni::sys::{jboolean, jint, jlong, jstring};
 use jni::JNIEnv;
 use std::sync::Arc;
 use std::time::Instant;
 use tinyasr::{Event, Models, Options, Session, Word};
 use tinytranslate::{SharedCore, TranslateOptions, Translator};
+
+struct Mt {
+    tr: Translator,
+    live: live::Live,
+}
 
 struct Asr {
     session: Session<'static>, // borrows from `_models`; declared first so it is dropped first
@@ -100,7 +107,7 @@ pub extern "system" fn Java_app_tirgo_engine_Native_asrFree(_: JNIEnv, _: JObjec
 
 #[no_mangle]
 pub extern "system" fn Java_app_tirgo_engine_Native_mtFree(_: JNIEnv, _: JObject, tr: jlong) {
-    unsafe { drop(Box::from_raw(tr as *mut Translator)) }
+    unsafe { drop(Box::from_raw(tr as *mut Mt)) }
 }
 
 #[no_mangle]
@@ -171,7 +178,7 @@ pub extern "system" fn Java_app_tirgo_engine_Native_mtLoad(
     match Translator::load_with_core(core, f(s.clone()), f(format!("{s}_in")), f(t.clone()), f(format!("{t}_out"))) {
         Ok(mut tr) => {
             tr.set_threads(threads.max(1) as usize);
-            Box::into_raw(Box::new(tr)) as jlong
+            Box::into_raw(Box::new(Mt { tr, live: Default::default() })) as jlong
         }
         Err(e) => fail(&mut env, e),
     }
@@ -183,8 +190,22 @@ pub extern "system" fn Java_app_tirgo_engine_Native_mtTranslate(
 ) -> jstring {
     let s = text(&mut env, &input);
     let opt = TranslateOptions { beam: beam.max(1) as usize, ctrl_mask: ctrl as u16, ..Default::default() };
-    let r = unsafe { &*(tr as *const Translator) }.translate_with_options(&s, opt);
+    let r = unsafe { &*(tr as *const Mt) }.tr.translate_with_options(&s, opt);
     out(&mut env, &r)
+}
+
+/// The sentence's whole translation so far, and on the next line the part to say now.
+#[no_mangle]
+pub extern "system" fn Java_app_tirgo_engine_Native_mtLive(
+    mut env: JNIEnv, _: JObject, tr: jlong, input: JString, fresh: jboolean, done: jboolean, ctrl: jint,
+) -> jstring {
+    let s = text(&mut env, &input);
+    let m = unsafe { &mut *(tr as *mut Mt) };
+    if fresh != 0 {
+        m.live = Default::default();
+    }
+    let (whole, now) = m.live.update(&m.tr, &s, done != 0, ctrl as u16);
+    out(&mut env, &format!("{}\n{}", whole.replace('\n', " "), now.replace('\n', " ")))
 }
 
 #[no_mangle]

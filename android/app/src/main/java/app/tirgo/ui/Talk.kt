@@ -97,7 +97,7 @@ import app.tirgo.engine.UiState
         }
         Column(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TalkOrb(s, act)
-            val status = when { s.talking -> stringResource(R.string.release, name(s.pair.mine)); s.speaking -> stringResource(R.string.playing); else -> stringResource(R.string.hold) }
+            val status = when { s.talking -> stringResource(if (s.liveTalk) R.string.release_live else R.string.release, name(s.pair.mine)); s.speaking -> stringResource(R.string.playing); else -> stringResource(R.string.hold) }
             AnimatedContent(status, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }, label = "status") {
                 Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             }

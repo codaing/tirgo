@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** Keeps listening while the screen is off. */
+/** Keeps listening while the screen is off or another app is in front. */
 class ListenService : Service() {
     companion object {
         private const val STOP = "stop"
@@ -67,6 +67,12 @@ class ListenService : Service() {
             .setContentIntent(open).setOngoing(true).setShowWhen(false)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(Notification.Action.Builder(null, getString(R.string.stop), stop).build()).build()
+    }
+
+    /** Swiped away from the recent apps: that means stop. Only the screen or another app in front keeps it going. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        Engine.get(this).run { release(); setListening(false) }
+        stopSelf()
     }
 
     override fun onDestroy() {

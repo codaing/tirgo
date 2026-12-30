@@ -17,6 +17,8 @@ class Speaker(context: Context, private val onRoute: (headphones: Boolean) -> Un
     private val headphoneTypes = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID,
         AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET)
 
+    private var quietSince = 0L
+
     init {
         audio.registerAudioDeviceCallback(object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(d: Array<AudioDeviceInfo>) = onRoute(headphones() != null)
@@ -38,7 +40,8 @@ class Speaker(context: Context, private val onRoute: (headphones: Boolean) -> Un
             track.preferredDevice = device
             track.play()
             // Bluetooth links swallow the first moments after silence
-            val lead = FloatArray(BlueTts.RATE * (if (device?.type in headphoneTypes) 200 else 40) / 1000)
+            val asleep = System.nanoTime() - quietSince > 1_000_000_000L
+            val lead = FloatArray(BlueTts.RATE * (if (device?.type in headphoneTypes && asleep) 200 else 40) / 1000)
             val all = lead + pcm + FloatArray(BlueTts.RATE / 10)
             var at = 0
             while (at < all.size && !cancelled()) {
@@ -51,6 +54,7 @@ class Speaker(context: Context, private val onRoute: (headphones: Boolean) -> Un
             if (cancelled()) { track.pause(); track.flush() }
         } finally {
             track.release()
+            quietSince = System.nanoTime()
             audio.abandonAudioFocusRequest(focus)
         }
     }

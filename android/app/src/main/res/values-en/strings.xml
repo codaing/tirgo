@@ -19,6 +19,7 @@
     <string name="failed_body">Close the app and open it again. If this keeps happening, uninstall it and install it again.</string>
     <string name="hold">Hold to talk</string>
     <string name="release">Speak %1$s, let go to play</string>
+    <string name="release_live">Speak %1$s, the translation plays as you talk</string>
     <string name="playing">Playing the translation</string>
     <string name="pause">Pause listening</string>
     <string name="resume">Resume listening</string>
@@ -38,6 +39,12 @@
     <string name="settings">Settings</string>
     <string name="my_language">My language</string>
     <string name="their_language">They speak</string>
+    <string name="live_hear">When they speak, play it to me</string>
+    <string name="live_talk">When I speak, play it to them</string>
+    <string name="live_on">While speaking</string>
+    <string name="live_hear_off">After each sentence</string>
+    <string name="live_talk_off">When I let go</string>
+    <string name="live_hear_note">While speaking works with headphones. On the speaker, the translation waits for the end of the sentence so no words are missed.</string>
     <string name="voice">Voice</string>
     <string name="voice_noa">Female</string>
     <string name="voice_adam">Male</string>
