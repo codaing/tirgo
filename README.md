@@ -2,7 +2,7 @@
 
 <a href="https://thewh1teagle.github.io/tirgo/"><img src="docs/images/hero.webp" alt="Tirgo. They talk. You get it." width="100%"></a>
 
-<br><br>
+<br>
 
 <a href="https://github.com/thewh1teagle/tirgo/releases/latest/download/tirgo.apk"><img src="docs/images/download.png" alt="Download for Android" height="56"></a>
 
