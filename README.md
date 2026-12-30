@@ -6,7 +6,7 @@ Someone talks to you in their language, and you hear it in yours. Hold the butto
 
 Everything runs on the phone. No server, no account, and once your languages are downloaded it works in airplane mode.
 
-**[Download for Android](https://github.com/thewh1teagle/tirgo/releases/latest/download/tirgo.apk)**
+**[Download for Android](https://github.com/thewh1teagle/tirgo/releases/latest/download/tirgo.apk)** · [Hear it on the website](https://thewh1teagle.github.io/tirgo/)
 
 ## What it does
 
