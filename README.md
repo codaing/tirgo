@@ -19,7 +19,8 @@
 Listening, translating and speaking all run on your phone.<br>
 No server, no account, nothing to leak.
 
-English · Hebrew · Spanish · Italian · German · Russian
+**73 languages**, 32 of them spoken out loud.<br>
+You download only the ones you choose.
 
 <br>
 

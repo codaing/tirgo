@@ -26,12 +26,6 @@
     <string name="resume">המשך האזנה</string>
     <string name="listening">מאזין</string>
     <string name="stop">עצירה</string>
-    <string name="he">עברית</string>
-    <string name="en">אנגלית</string>
-    <string name="es">ספרדית</string>
-    <string name="it">איטלקית</string>
-    <string name="de">גרמנית</string>
-    <string name="ru">רוסית</string>
     <string name="hello_title">שיחה בשפה אחרת,\nישר לאוזניים</string>
     <string name="hello_body">מדברים אליכם, ואתם שומעים תרגום. הכול קורה בטלפון, גם במצב טיסה, ושום דבר לא נשלח ממנו.</string>
     <string name="hello_action">בואו נתחיל</string>
@@ -61,4 +55,9 @@
     <string name="stopped_title">ההורדה נעצרה</string>
     <string name="stopped_body">לחצו כדי להמשיך מאותה נקודה.</string>
     <string name="credits">קרדיטים ורישיונות</string>
+    <string name="search_language">חיפוש שפה</string>
+    <string name="no_language">לא מצאנו שפה כזו</string>
+    <string name="no_voice">בלי קול</string>
+    <string name="empty_body_text">רוצים לענות? החזיקו את הכדור ודברו %1$s. כשתעזבו, התרגום יופיע בגדול על המסך.</string>
+    <string name="release_text">דברו %1$s, והתרגום יופיע על המסך</string>
 </resources>

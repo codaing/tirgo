@@ -25,12 +25,6 @@
     <string name="resume">Resume listening</string>
     <string name="listening">Listening</string>
     <string name="stop">Stop</string>
-    <string name="he">Hebrew</string>
-    <string name="en">English</string>
-    <string name="es">Spanish</string>
-    <string name="it">Italian</string>
-    <string name="de">German</string>
-    <string name="ru">Russian</string>
     <string name="hello_title">Another language,\nstraight to your ears</string>
     <string name="hello_body">They talk, and you hear the translation. It all happens on your phone, even in airplane mode, and nothing leaves it.</string>
     <string name="hello_action">Get started</string>
@@ -60,4 +54,9 @@
     <string name="stopped_title">The download stopped</string>
     <string name="stopped_body">Tap to continue from the same point.</string>
     <string name="credits">Credits and licences</string>
+    <string name="search_language">Search languages</string>
+    <string name="no_language">No such language</string>
+    <string name="no_voice">text only</string>
+    <string name="empty_body_text">Want to answer? Hold the orb and speak %1$s. The translation appears large on the screen.</string>
+    <string name="release_text">Speak %1$s, and show them the screen</string>
 </resources>

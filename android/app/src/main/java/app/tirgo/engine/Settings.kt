@@ -2,13 +2,6 @@ package app.tirgo.engine
 
 import android.content.Context
 
-/** What BlueTTS speaks and tinyasr hears; [asr] is the recognizer file that has the language. */
-enum class Lang(val code: String, val asr: String) {
-    Hebrew("he", "he"), English("en", "en-es-it-pt"), Spanish("es", "en-es-it-pt"),
-    Italian("it", "en-es-it-pt"), German("de", "fr-de"), Russian("ru", "en-ru-uk");
-    companion object { fun of(code: String?) = entries.firstOrNull { it.code == code } }
-}
-
 /** [mine] is spoken by the phone's owner while holding the button, [theirs] by the other side. */
 data class Pair(val mine: Lang, val theirs: Lang)
 

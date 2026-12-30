@@ -6,6 +6,7 @@ import android.os.Debug
 import android.util.Log
 import android.view.WindowManager
 import app.tirgo.engine.BlueTts
+import app.tirgo.engine.Tts
 import app.tirgo.engine.Native
 import java.io.File
 import java.nio.ByteBuffer
@@ -31,7 +32,7 @@ class BenchActivity : Activity() {
     private fun save(f: File, a: FloatArray) {
         val b = ByteBuffer.allocate(44 + a.size * 2).order(ByteOrder.LITTLE_ENDIAN)
         b.put("RIFF".toByteArray()).putInt(36 + a.size * 2).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
-            .putInt(BlueTts.RATE).putInt(BlueTts.RATE * 2).putShort(2).putShort(16).put("data".toByteArray()).putInt(a.size * 2)
+            .putInt(Tts.RATE).putInt(Tts.RATE * 2).putShort(2).putShort(16).put("data".toByteArray()).putInt(a.size * 2)
         a.forEach { b.putShort((it * 32767).toInt().toShort()) }
         f.writeBytes(b.array())
     }
@@ -82,7 +83,7 @@ class BenchActivity : Activity() {
             log("  " + time("mt he-en beam $beam") { Native.mtTranslate(heEn, heText, beam, 0) })
         }
         log("  " + time("mt short") { Native.mtTranslate(enHe, "Go straight until the big square.", 4, 0) })
-        val tts = time("load tts") { BlueTts(dir, "noa", big) }
+        val tts = time("load tts") { BlueTts(dir, big).apply { voice = "noa" } }
         log("after tts ${pss()} MB")
         val heS = "לך ישר עד הכיכר הגדולה, ואז פנה שמאלה בבית המרקחת."
         val enS = "Do you know how to get there on foot? I have an important meeting in twenty minutes."

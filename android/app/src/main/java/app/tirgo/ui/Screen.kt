@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,14 +51,9 @@ class Actions(val download: () -> Unit, val allowMic: () -> Unit, val listen: (B
     val setPair: (Pair) -> Unit, val goBack: () -> Unit, val setVoice: (String) -> Unit, val setLiveHear: (Boolean) -> Unit, val setLiveTalk: (Boolean) -> Unit, val downloadMb: (Lang) -> Int,
     val setAppLanguage: (String) -> Unit, val openProject: () -> Unit, val openCredits: () -> Unit)
 
-@Composable internal fun name(l: Lang) = stringResource(id(l))
+@Composable internal fun name(l: Lang) = l.name(LocalConfiguration.current.locales[0])
 
-internal fun android.content.Context.languageName(l: Lang) = getString(id(l))
-
-private fun id(l: Lang) = when (l) {
-    Lang.Hebrew -> R.string.he; Lang.English -> R.string.en; Lang.Spanish -> R.string.es
-    Lang.Italian -> R.string.it; Lang.German -> R.string.de; Lang.Russian -> R.string.ru
-}
+internal fun android.content.Context.languageName(l: Lang) = l.name(resources.configuration.locales[0])
 
 private enum class Stage { Hello, Models, Downloading, Failed, Mic, Talk }
 

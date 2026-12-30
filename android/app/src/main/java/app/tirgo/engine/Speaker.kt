@@ -32,20 +32,20 @@ class Speaker(context: Context, private val onRoute: (headphones: Boolean) -> Un
     /** Blocks until everything was heard, or [cancelled]. */
     fun play(pcm: FloatArray, loud: Boolean, cancelled: () -> Boolean) {
         val device = (if (loud) null else headphones()) ?: outputs().firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
-        val format = AudioFormat.Builder().setSampleRate(BlueTts.RATE).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
+        val format = AudioFormat.Builder().setSampleRate(Tts.RATE).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
         val track = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(format).setTransferMode(AudioTrack.MODE_STREAM)
-            .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(BlueTts.RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT), BlueTts.RATE)).build()
+            .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(Tts.RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT), Tts.RATE)).build()
         audio.requestAudioFocus(focus)
         try {
             track.preferredDevice = device
             track.play()
             // Bluetooth links swallow the first moments after silence
             val asleep = System.nanoTime() - quietSince > 1_000_000_000L
-            val lead = FloatArray(BlueTts.RATE * (if (device?.type in headphoneTypes && asleep) 200 else 40) / 1000)
-            val all = lead + pcm + FloatArray(BlueTts.RATE / 10)
+            val lead = FloatArray(Tts.RATE * (if (device?.type in headphoneTypes && asleep) 200 else 40) / 1000)
+            val all = lead + pcm + FloatArray(Tts.RATE / 10)
             var at = 0
             while (at < all.size && !cancelled()) {
-                val n = track.write(all, at, minOf(BlueTts.RATE / 20, all.size - at), AudioTrack.WRITE_BLOCKING)
+                val n = track.write(all, at, minOf(Tts.RATE / 20, all.size - at), AudioTrack.WRITE_BLOCKING)
                 if (n <= 0) break
                 at += n
             }

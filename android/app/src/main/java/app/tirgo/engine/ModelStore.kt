@@ -42,6 +42,12 @@ class ModelStore(context: Context) {
         return d.digest().joinToString("") { "%02x".format(it) }
     }
 
+    /** Files that an earlier version of the app used. */
+    fun removeOld() {
+        val names = all.map { it.name }.toSet()
+        dir.listFiles()?.filter { it.name.removeSuffix(".part") !in names }?.forEach(File::delete)
+    }
+
     /** Bytes still to be freed for [models]: the files, plus the packed copy of the largest while it is unpacked. */
     fun lacking(models: List<Model>): Long {
         val have = models.sumOf { File(dir, it.name + ".part").length() }

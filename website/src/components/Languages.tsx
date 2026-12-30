@@ -1,22 +1,22 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { play } from '../audio'
 import { SiteLanguage, useCopy } from '../copy'
-import { codes, direction, type Lang, languages } from '../languages'
+import { all, direction, letters, replies } from '../languages'
 
 export function Languages() {
   const t = useCopy()
   const site = useContext(SiteLanguage)
-  const [open, setOpen] = useState<Lang>()
-  const [level, setLevel] = useState(0)
+  const names = useMemo(() => new Intl.DisplayNames([site], { type: 'language' }), [site])
+  const [open, setOpen] = useState<string>()
   const running = useRef<AbortController>(undefined)
   useEffect(() => () => running.current?.abort(), [])
 
-  const hear = (l: Lang) => {
+  const hear = (l: string) => {
     running.current?.abort()
     running.current = new AbortController()
     setOpen(l)
-    play(`reply-${l}`, running.current.signal, setLevel).catch(() => {})
+    play(`reply-${l}`, running.current.signal, () => {}).catch(() => {})
   }
   return (
     <section className="languages">
@@ -24,23 +24,24 @@ export function Languages() {
         <h2>{t.languagesTitle}</h2>
         <p className="soft">{t.languagesBody}</p>
       </header>
-      <ul>
-        {codes.map((l) => (
-          <li key={l} className={open === l ? 'open' : undefined}>
-            <button type="button" onClick={() => hear(l)}>
-              <span className="name" style={open === l ? { fontWeight: 500 + level * 350 } : undefined}>{languages[l][site]}</span>
-              <span className="soft">{languages[l].mb ? t.adds(languages[l].mb) : t.included}</span>
-            </button>
-            <AnimatePresence initial={false}>
-              {open === l && (
-                <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ type: 'spring', duration: 0.45, bounce: 0 }}>
-                  <p className="spoken" lang={l} dir={direction(l)}>{languages[l].reply}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </li>
-        ))}
-      </ul>
+      <div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p key={open ?? ''} className={open ? 'spoken' : 'spoken soft'} lang={open} dir={open && direction(open)} aria-live="polite"
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+            {open ? replies[open] : t.tapLanguage}
+          </motion.p>
+        </AnimatePresence>
+        <ul>
+          {all.map((l) => {
+            const label = <>
+              {letters[l] ? <span className="flag" lang={l} aria-hidden="true">{letters[l]}</span>
+                : <img className="flag" src={`${import.meta.env.BASE_URL}flags/${l}.webp`} alt="" width="26" height="26" loading="lazy" />}
+              {names.of(l)}
+            </>
+            return <li key={l}>{replies[l] ? <button type="button" className={open === l ? 'open' : undefined} onClick={() => hear(l)}>{label}</button> : <span>{label}</span>}</li>
+          })}
+        </ul>
+      </div>
     </section>
   )
 }

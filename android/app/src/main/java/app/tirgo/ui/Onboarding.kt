@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,15 +52,12 @@ import app.tirgo.engine.Pair
                 .heightIn(min = 48.dp).padding(horizontal = 16.dp), Alignment.Center) {
                 Text(if (other == "en") "English" else "עברית", fontSize = 15.sp, color = p.soft)
             }
-        } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp).padding(top = 72.dp, bottom = 28.dp)) {
+        } else Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 28.dp).padding(top = 72.dp)) {
             Text(stringResource(if (at == 1) R.string.ask_mine else R.string.ask_theirs), Modifier.fillMaxWidth(), fontSize = 32.sp, lineHeight = 39.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(28.dp))
-            for (l in Lang.entries) if (at == 1 || l != mine) {
-                Box(Modifier.fillMaxWidth().clickable(role = Role.Button) {
-                    if (at == 1) { mine = l; step = 2 } else act.setPair(Pair(mine, l))
-                }.heightIn(min = 68.dp), Alignment.CenterStart) { Text(name(l), fontSize = 22.sp, fontWeight = FontWeight.Medium) }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
-            }
+            Spacer(Modifier.height(24.dp))
+            var query by rememberSaveable { mutableStateOf("") }
+            SearchBox(query, { query = it }, stringResource(R.string.search_language))
+            LanguageList(query, null, act.downloadMb, Modifier.weight(1f).padding(top = 8.dp), except = mine.takeIf { at == 2 }) { if (at == 1) { mine = it; step = 2 } else act.setPair(Pair(mine, it)) }
         }
     }
 }

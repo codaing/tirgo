@@ -92,12 +92,12 @@ import app.tirgo.engine.UiState
         AnimatedContent(s.lines.isEmpty(), Modifier.weight(1f).fillMaxWidth(), { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) }, label = "transcript") { empty ->
             if (empty) Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), Arrangement.Center) {
                 Text(if (paused) stringResource(R.string.paused_title) else stringResource(R.string.empty_title, name(s.pair.theirs), name(s.pair.mine)), Modifier.fillMaxWidth(), fontSize = 32.sp, lineHeight = 39.sp, fontWeight = FontWeight.SemiBold)
-                Text(if (paused) stringResource(R.string.paused_body) else stringResource(R.string.empty_body, name(s.pair.mine)), Modifier.widthIn(max = 420.dp).padding(top = 14.dp), fontSize = 17.sp, lineHeight = 26.sp, color = p.soft)
+                Text(if (paused) stringResource(R.string.paused_body) else stringResource(if (s.pair.theirs.voice != null) R.string.empty_body else R.string.empty_body_text, name(s.pair.mine)), Modifier.widthIn(max = 420.dp).padding(top = 14.dp), fontSize = 17.sp, lineHeight = 26.sp, color = p.soft)
             } else Transcript(s.lines)
         }
         Column(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TalkOrb(s, act)
-            val status = when { s.talking -> stringResource(if (s.liveTalk) R.string.release_live else R.string.release, name(s.pair.mine)); s.speaking -> stringResource(R.string.playing); else -> stringResource(R.string.hold) }
+            val status = when { s.talking -> stringResource(if (s.pair.theirs.voice == null) R.string.release_text else if (s.liveTalk) R.string.release_live else R.string.release, name(s.pair.mine)); s.speaking -> stringResource(R.string.playing); else -> stringResource(R.string.hold) }
             AnimatedContent(status, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }, label = "status") {
                 Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             }

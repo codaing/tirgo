@@ -27,7 +27,7 @@ internal val LocalPalette = staticCompositionLocalOf { Dark }
 
 @OptIn(ExperimentalTextApi::class)
 private fun heebo(w: Int) = Font(R.font.heebo, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
-private val Heebo = FontFamily(heebo(400), heebo(500), heebo(600))
+internal val Heebo = FontFamily(heebo(400), heebo(500), heebo(600))
 
 @Composable fun TirgoTheme(content: @Composable () -> Unit) {
     val p = if (isSystemInDarkTheme()) Dark else Light

@@ -86,13 +86,15 @@ nav { position: absolute; inset: 0 0 auto; z-index: 2; }
 .languages { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px clamp(32px, 6vw, 96px); }
 .languages h2 { font-size: clamp(40px, 4.6vw, 66px); }
 .languages header p { margin-top: 20px; max-width: 24em; }
-.languages ul { list-style: none; padding: 0; }
-.languages li { border-bottom: 1px solid var(--line); }
-.languages li button { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 76px; text-align: start; }
-.languages .name { font-size: 30px; font-weight: 500; letter-spacing: -.02em; transition: color .2s; }
-.languages li button:hover .name, .languages .open .name { color: var(--blue); }
-.languages li > div { overflow: hidden; }
-.spoken { padding-bottom: 22px; font-size: 19px; }
+.languages ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.languages li > * { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px 0 9px; border-radius: 22px; border: 1px solid var(--line); font-size: 16px; font-weight: 500; transition: border-color .2s, background .2s, color .2s; }
+[dir=rtl] .languages li > * { padding: 0 9px 0 16px; }
+.languages li > span { border-color: transparent; padding-inline-end: 8px; color: var(--soft); }
+.languages li button:hover { border-color: var(--ink); }
+.languages li button.open { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.flag { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--line); color: var(--ink); font-size: 14px; line-height: 1; }
+.spoken { min-height: 3.6em; margin-bottom: 24px; font-size: clamp(24px, 2.4vw, 34px); font-weight: 500; line-height: 1.3; letter-spacing: -.01em; }
+.spoken.soft { font-weight: 400; }
 
 .end { position: relative; display: flex; flex-direction: column; align-items: center; gap: 28px; padding-bottom: 360px; text-align: center; overflow: hidden; }
 .end h2 { max-width: 12em; }

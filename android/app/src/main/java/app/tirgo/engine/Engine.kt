@@ -77,7 +77,7 @@ class Engine private constructor(private val context: Context) {
     private val speaker = Speaker(context) { h -> ui.update { it.copy(headphones = h) } }
     private val input = LinkedBlockingQueue<Input>()
     private val toTranslate = LinkedBlockingDeque<Work>()
-    private val toSpeak = LinkedBlockingQueue<Job>()
+    private val toSpeak = LinkedBlockingQueue<Work>()
     private val toPlay = LinkedBlockingQueue<Clip>(2)
     private val epoch = AtomicInteger() // raised to drop speech that is no longer wanted
     @Volatile private var capturing = false
@@ -176,15 +176,17 @@ class Engine private constructor(private val context: Context) {
             started = true
             stage("recognize") { recognize(dir, it) }
             stage("translate") { translate(dir, it) }
-            stage("speak") { speak(dir, it) } // the voice takes longer; what it should say waits for it
+            stage("speak") { speak(dir, it) }
             thread(name = "play") { play() }
         }
         val pair = settings.pair
         toTranslate.clear()
         input += Input.Load(pair) { ready.countDown() }
         toTranslate += Work.Load(pair) { ready.countDown() }
+        toSpeak += Work.Load(pair) {} // the voice takes longer; what it should say waits for it
         ready.await()
         working = pair
+        store.removeOld()
         if (pair == settings.pair) ui.update { it.copy(phase = Phase.Ready, error = null, headphones = speaker.headphones() != null) }
     }
 
@@ -283,7 +285,7 @@ class Engine private constructor(private val context: Context) {
 
         fun handle(events: String, aloud: Boolean) {
             // on the speaker the microphone is off while the phone talks: live, the other side's next words would be lost
-            val live = aloud && ui.value.let { if (mine) it.liveTalk else it.liveHear && it.headphones }
+            val live = aloud && (if (mine) pair.theirs else pair.mine).voice != null && ui.value.let { if (mine) it.liveTalk else it.liveHear && it.headphones }
             for (e in events.lineSequence()) {
                 val text = e.drop(2).trim()
                 if (text.none { it.isLetterOrDigit() }) continue
@@ -363,17 +365,18 @@ class Engine private constructor(private val context: Context) {
                 say = t
             }
             ui.update { s -> s.copy(lines = s.lines.map { if (it.id == j.id && !it.done) it.copy(target = t, done = j.final) else it }) }
-            if (j.aloud && say.any { it.isLetterOrDigit() }) for (p in split(say)) toSpeak += Job(j.from, j.to, j.id, j.mine, p, true, true, j.live, j.epoch, j.at)
+            if (j.aloud && j.to.voice != null && say.any { it.isLetterOrDigit() }) for (p in split(say)) toSpeak += Job(j.from, j.to, j.id, j.mine, p, true, true, j.live, j.epoch, j.at)
         }
     }
 
-    /** BlueTTS takes about 300 phonemes at a time; shorter pieces are also heard sooner. */
+    /** The voices take about 300 letters at a time (Supertonic 120 of Japanese or Korean); shorter pieces are also heard sooner. */
     private fun split(text: String): List<String> {
         val out = ArrayList<String>()
-        for (s in text.split(Regex("(?<=[.!?…])\\s+"))) {
+        for (s in text.split(Regex("(?<=[.!?…؟।])\\s+|(?<=[。！？])"))) {
             var rest = s.trim()
-            while (rest.length > 160) {
-                val cut = rest.lastIndexOf(',', 160).takeIf { it > 40 } ?: rest.lastIndexOf(' ', 160).takeIf { it > 0 } ?: 160
+            val max = if (rest.any { it in '\u3040'..'\u30ff' || it in '\uac00'..'\ud7a3' }) 100 else 160
+            while (rest.length > max) {
+                val cut = rest.take(max).indexOfLast { it in ",、،" }.takeIf { it > max / 4 } ?: rest.lastIndexOf(' ', max).takeIf { it > 0 } ?: max
                 out += rest.take(cut + 1).trim(); rest = rest.drop(cut + 1).trim()
             }
             if (rest.isNotEmpty()) out += rest
@@ -384,18 +387,31 @@ class Engine private constructor(private val context: Context) {
     // ---- text -> speech -> output
 
     private fun speak(dir: File, threads: Int) {
-        val tts = BlueTts(dir, settings.voice, threads)
-        settings.pair.mine.let { tts.synthesize("1, 2.", it.code) } // the first run is slow
+        val voices = HashMap<Voice, Tts>()
         while (true) {
-            val j = toSpeak.take()
+            val j = when (val w: Work = toSpeak.take()) {
+                is Work.Load -> {
+                    val languages = listOf(w.pair.mine, w.pair.theirs).filter { it.voice != null }.distinctBy { it.voice }
+                    (voices.keys - languages.map { it.voice }.toSet()).forEach { voices.remove(it)!!.close() }
+                    for (l in languages) voices.getOrPut(l.voice!!) {
+                        (if (l.voice == Voice.Blue) BlueTts(dir, threads) else SupertonicTts(dir, threads)).also {
+                            it.voice = settings.voice
+                            it.synthesize("1, 2.", l.code) // the first run is slow
+                        }
+                    }
+                    continue
+                }
+                is Job -> w
+            }
             if (j.epoch != epoch.get()) continue
+            val tts = voices[j.to.voice] ?: continue // said before the languages changed
             try {
                 tts.voice = ui.value.voice
                 val speed = 1f + .08f * minOf(toSpeak.size, 3) // catch up with a fast speaker
                 val began = System.nanoTime()
                 val whole = tts.synthesize(j.text, j.to.code, speed = speed) { j.epoch != epoch.get() } ?: continue
                 val pcm = if (j.live) trim(whole) else whole
-                Log.i(TAG, "voice: ${whole.size * 10 / BlueTts.RATE / 10f} s, ${pcm.size * 10 / BlueTts.RATE / 10f} s without silence, made in ${(System.nanoTime() - began) / 1_000_000} ms")
+                Log.i(TAG, "voice: ${whole.size * 10 / Tts.RATE / 10f} s, ${pcm.size * 10 / Tts.RATE / 10f} s without silence, made in ${(System.nanoTime() - began) / 1_000_000} ms")
                 if (pcm.isNotEmpty()) toPlay.put(Clip(j.mine, j.live, pcm, j.epoch, j.at))
             } catch (e: Exception) { Log.e(TAG, "speech for '${j.text}'", e) }
         }
@@ -406,7 +422,7 @@ class Engine private constructor(private val context: Context) {
         val first = pcm.indexOfFirst { abs(it) > .01f }
         if (first < 0) return FloatArray(0)
         val last = pcm.indexOfLast { abs(it) > .01f }
-        return pcm.copyOfRange(maxOf(0, first - BlueTts.RATE / 50), minOf(pcm.size, last + BlueTts.RATE / 20))
+        return pcm.copyOfRange(maxOf(0, first - Tts.RATE / 50), minOf(pcm.size, last + Tts.RATE / 20))
     }
 
     private fun play() {
