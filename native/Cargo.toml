@@ -1,0 +1,20 @@
+[package]
+name = "tirgo"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tinyasr = { path = "../third_party/tinyasr" }
+tinytranslate = { path = "../third_party/tinytranslate" }
+polyg2p = { path = "../third_party/polyg2p-0.1.0" }
+jni = { version = "0.21", default-features = false }
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true

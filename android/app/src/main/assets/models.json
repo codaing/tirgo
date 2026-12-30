@@ -1,0 +1,417 @@
+[
+ {
+  "name": "silero_vad.onnx",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/silero_vad.onnx.gz",
+  "gzip": true,
+  "download": 1936861,
+  "size": 2204103,
+  "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+  "langs": []
+ },
+ {
+  "name": "core.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/core.ttpack.gz",
+  "gzip": true,
+  "download": 25417297,
+  "size": 28372828,
+  "sha256": "2cc9aa2b5a71791b7abc46d939a826d4b9138fbefb9d4973a119be2f41370c9a",
+  "langs": []
+ },
+ {
+  "name": "he.tzf",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/he.tzf.gz",
+  "gzip": true,
+  "download": 37799563,
+  "size": 42249722,
+  "sha256": "5e31c234cc34fa53237b0064ddf077f2d82379948b7897390817b63c9e6e02bf",
+  "langs": [
+   "he"
+  ]
+ },
+ {
+  "name": "en-es-it-pt.tzf",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-es-it-pt.tzf.gz",
+  "gzip": true,
+  "download": 32201841,
+  "size": 36923569,
+  "sha256": "93d31b5893148bc52012611ad0075fd84d1b51eee5b32bac8fca39fa1c8afdf3",
+  "langs": [
+   "en",
+   "es",
+   "it"
+  ]
+ },
+ {
+  "name": "fr-de.tzf",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/fr-de.tzf.gz",
+  "gzip": true,
+  "download": 32274593,
+  "size": 37013290,
+  "sha256": "18d414e8063fc51930fde88790432d1072043f8a23962c494371471d3cdbb4dc",
+  "langs": [
+   "de"
+  ]
+ },
+ {
+  "name": "en-ru-uk.tzf",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-ru-uk.tzf.gz",
+  "gzip": true,
+  "download": 33400935,
+  "size": 38257705,
+  "sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+  "langs": [
+   "ru"
+  ]
+ },
+ {
+  "name": "he.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/he.ttpack.gz",
+  "gzip": true,
+  "download": 3377565,
+  "size": 4083280,
+  "sha256": "abc45b9edc2439813e4df8c1ef949a953769ebb005a55e074e098a6bea637519",
+  "langs": [
+   "he"
+  ]
+ },
+ {
+  "name": "he_in.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/he_in.ttpack.gz",
+  "gzip": true,
+  "download": 7016354,
+  "size": 8017375,
+  "sha256": "9c2581cb24acb42eabbffb9e9378cb84c4e17b3463773ee491897ee8d8617a21",
+  "langs": [
+   "he"
+  ]
+ },
+ {
+  "name": "he_out.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/he_out.ttpack.gz",
+  "gzip": true,
+  "download": 7461136,
+  "size": 8545108,
+  "sha256": "0beb732e04b9823dcf593f5271a72cafb6ac24a8a1adba5cf76733fe496b0016",
+  "langs": [
+   "he"
+  ]
+ },
+ {
+  "name": "en.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/en.ttpack.gz",
+  "gzip": true,
+  "download": 3379341,
+  "size": 4025060,
+  "sha256": "66ab41e23f772ad1ef1215c373d822c4066f79dbf778d64371a3cfb05c2e96e7",
+  "langs": [
+   "en"
+  ]
+ },
+ {
+  "name": "en_in.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/en_in.ttpack.gz",
+  "gzip": true,
+  "download": 7045355,
+  "size": 8017375,
+  "sha256": "b30be5c10c32ccf21616d0eabb28e008ea3539e1d3b98421f195008776bd211b",
+  "langs": [
+   "en"
+  ]
+ },
+ {
+  "name": "en_out.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/en_out.ttpack.gz",
+  "gzip": true,
+  "download": 7479962,
+  "size": 8545108,
+  "sha256": "705733907fa68270a3f83ee4c8308050eafd3c6c4b67d08819111dba028c0168",
+  "langs": [
+   "en"
+  ]
+ },
+ {
+  "name": "es.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/es.ttpack.gz",
+  "gzip": true,
+  "download": 3374850,
+  "size": 4037224,
+  "sha256": "a0e781c2783d3bd3ef2205668db524ff30ecd915ad4f239578b930820a684ac8",
+  "langs": [
+   "es"
+  ]
+ },
+ {
+  "name": "es_in.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/es_in.ttpack.gz",
+  "gzip": true,
+  "download": 7002879,
+  "size": 8017375,
+  "sha256": "6c8da46090de7007ba80b74543d3bdc77025c817a2c58fb8fad5f17ce742b2e5",
+  "langs": [
+   "es"
+  ]
+ },
+ {
+  "name": "es_out.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/es_out.ttpack.gz",
+  "gzip": true,
+  "download": 7457022,
+  "size": 8545108,
+  "sha256": "672f7c0032c0d67f013a379f5961222ae2e35fa8e4e980f2213b4c74986699f1",
+  "langs": [
+   "es"
+  ]
+ },
+ {
+  "name": "it.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/it.ttpack.gz",
+  "gzip": true,
+  "download": 3382260,
+  "size": 4035442,
+  "sha256": "20c824e6c2ef994eff4cd6aa4a2ca1822fb8e3d5e5853b952d005d58ade440e6",
+  "langs": [
+   "it"
+  ]
+ },
+ {
+  "name": "it_in.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/it_in.ttpack.gz",
+  "gzip": true,
+  "download": 7019381,
+  "size": 8017375,
+  "sha256": "d5326b4c9ec98c8572d040dd50107b768435f31580c3bda96688a97c0fe134c7",
+  "langs": [
+   "it"
+  ]
+ },
+ {
+  "name": "it_out.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/it_out.ttpack.gz",
+  "gzip": true,
+  "download": 7459229,
+  "size": 8545108,
+  "sha256": "36b31ae1c92ad9f2a7938fe7583ef2c870935e4280ac91850dcd1c164eb08cd6",
+  "langs": [
+   "it"
+  ]
+ },
+ {
+  "name": "de.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/de.ttpack.gz",
+  "gzip": true,
+  "download": 3385888,
+  "size": 4029415,
+  "sha256": "8a3acffc177286bb656a53038ac65dd62720a9627ffb1f0f090fbb29d72f028d",
+  "langs": [
+   "de"
+  ]
+ },
+ {
+  "name": "de_in.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/de_in.ttpack.gz",
+  "gzip": true,
+  "download": 7011897,
+  "size": 8017375,
+  "sha256": "6defb7d423753edd80377d906ec0d48f248f41e7887a0f2b55e953ea7bd8e480",
+  "langs": [
+   "de"
+  ]
+ },
+ {
+  "name": "de_out.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/de_out.ttpack.gz",
+  "gzip": true,
+  "download": 7467510,
+  "size": 8545108,
+  "sha256": "f8b8fe2b573a9f8a6ee2ec582dce4460016c112a47d0da0f592709502e019927",
+  "langs": [
+   "de"
+  ]
+ },
+ {
+  "name": "ru.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/ru.ttpack.gz",
+  "gzip": true,
+  "download": 3397292,
+  "size": 4147662,
+  "sha256": "ce67b4c66ee0ca4bb98ef5188534849d27f5802efb6aee958be1176442cd5fe0",
+  "langs": [
+   "ru"
+  ]
+ },
+ {
+  "name": "ru_in.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/ru_in.ttpack.gz",
+  "gzip": true,
+  "download": 7020295,
+  "size": 8017375,
+  "sha256": "c55ef0fa6ece29f7b5fc34d498dceb506f888c2e7834925ddf7b19ed05e0f8a5",
+  "langs": [
+   "ru"
+  ]
+ },
+ {
+  "name": "ru_out.ttpack",
+  "url": "https://raw.githubusercontent.com/dkaraush/tinytranslate/7a5531ca12c0712394664dd7dc9f94d888c9a6c5/models/ru_out.ttpack.gz",
+  "gzip": true,
+  "download": 7472329,
+  "size": 8545108,
+  "sha256": "1bc48625a2e6e245491096a8cc566f0f0f84e1990beebeee82eb251f36796fa8",
+  "langs": [
+   "ru"
+  ]
+ },
+ {
+  "name": "renikud.onnx",
+  "url": "https://huggingface.co/renikud/renikud/resolve/a59c632c8cbac0f8c63f298cad77ef3a3a2547c9/model.onnx",
+  "gzip": false,
+  "download": 20620594,
+  "size": 20620594,
+  "sha256": "8b881a3a8f00283d86c6d1feea44d37e09c1ea6609a4de7d820d937e7f3dbbca",
+  "langs": [
+   "he"
+  ]
+ },
+ {
+  "name": "vector_estimator.int8.onnx",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/onnx/vector_estimator.int8.onnx",
+  "gzip": false,
+  "download": 66080072,
+  "size": 66080072,
+  "sha256": "0f9ac63e1e501a1b4996d508b2c3b1aeb5d4ff4b4e91aa5e46fdbe9dc967f61e",
+  "langs": []
+ },
+ {
+  "name": "vocoder.onnx",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/onnx/vocoder.onnx",
+  "gzip": false,
+  "download": 101428551,
+  "size": 101428551,
+  "sha256": "054a700e9ef17d43de203212dca335fa2cd000cd9ca7701df49fcc544b49ccbe",
+  "langs": []
+ },
+ {
+  "name": "text_encoder.onnx",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/onnx/text_encoder.onnx",
+  "gzip": false,
+  "download": 27951369,
+  "size": 27951369,
+  "sha256": "9dd84651a48048dce980d9d54c11fd3c04170602fb4f9e66957c08eeee2e55ba",
+  "langs": []
+ },
+ {
+  "name": "duration_predictor_style.onnx",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/onnx/duration_predictor_style.onnx",
+  "gzip": false,
+  "download": 1524267,
+  "size": 1524267,
+  "sha256": "46197a2c10f06e151adc6dd109082889e6aaf903c46ce25d798eebaa7b07e313",
+  "langs": []
+ },
+ {
+  "name": "vocab.json",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/onnx/vocab.json",
+  "gzip": false,
+  "download": 3382,
+  "size": 3382,
+  "sha256": "9cf96e595f62ea8a36d3be6724b06fb821614c2938d0724852d1a25feff5bad5",
+  "langs": []
+ },
+ {
+  "name": "noa.json",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/voices/noa.json",
+  "gzip": false,
+  "download": 287992,
+  "size": 287992,
+  "sha256": "34fea6e7746dc16399640604c8de87564bd759659ee91c536c1d30a3e9bab49d",
+  "langs": []
+ },
+ {
+  "name": "adam.json",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/voices/adam.json",
+  "gzip": false,
+  "download": 288306,
+  "size": 288306,
+  "sha256": "6b296fe8cb515aca19c5e6accdfc755fe9450867cdd2c4a223414b8e7a734d03",
+  "langs": []
+ },
+ {
+  "name": "en.lex",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/frontend/polyg2p_data/en.lex",
+  "gzip": false,
+  "download": 2759393,
+  "size": 2759393,
+  "sha256": "713aaed9ce1891e111eab2d213df560f043947b9268c6411b26a8c756ea99d32",
+  "langs": [
+   "en",
+   "he"
+  ]
+ },
+ {
+  "name": "en-large.g2p",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/frontend/polyg2p_data/en-large.g2p",
+  "gzip": false,
+  "download": 4880559,
+  "size": 4880559,
+  "sha256": "a119ddaabc98ceb2696f2d9af52cfc0733388286d489b175c43129365ea15c4b",
+  "langs": [
+   "en",
+   "he"
+  ]
+ },
+ {
+  "name": "de.lex",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/frontend/polyg2p_data/de.lex",
+  "gzip": false,
+  "download": 17815772,
+  "size": 17815772,
+  "sha256": "eeb7df564ef1bc894bf7cc39f0f054f5c516d38c2119922ac69ff8c31681594c",
+  "langs": [
+   "de"
+  ]
+ },
+ {
+  "name": "it.lex",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/frontend/polyg2p_data/it.lex",
+  "gzip": false,
+  "download": 516990,
+  "size": 516990,
+  "sha256": "9f7e3363abe1beaeb6eab1d5393388d9f91b877491ade9841f47a27a871554f7",
+  "langs": [
+   "it"
+  ]
+ },
+ {
+  "name": "ru_accents.lex",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/frontend/polyg2p_data/ru_accents.lex",
+  "gzip": false,
+  "download": 5529194,
+  "size": 5529194,
+  "sha256": "505e3235f41a61fb54af70fb0a426f6ae68bb75e4d422841f4063a08865c8b07",
+  "langs": [
+   "ru"
+  ]
+ },
+ {
+  "name": "ru_yo.lex",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/frontend/polyg2p_data/ru_yo.lex",
+  "gzip": false,
+  "download": 2163336,
+  "size": 2163336,
+  "sha256": "16dbb14ea719a5f8562f64a41873e701c6163737cb03af55efa038c07b112165",
+  "langs": [
+   "ru"
+  ]
+ },
+ {
+  "name": "ru_yo_homographs.lex",
+  "url": "https://huggingface.co/notmax123/BlueV3-onnx/resolve/e9fbcd90b01e0f265c176ce00533bb14fc329944/frontend/polyg2p_data/ru_yo_homographs.lex",
+  "gzip": false,
+  "download": 19043,
+  "size": 19043,
+  "sha256": "057cddf02713732706127274c796a6f418ad7096679ac532f7c31cf7c9266064",
+  "langs": [
+   "ru"
+  ]
+ }
+]

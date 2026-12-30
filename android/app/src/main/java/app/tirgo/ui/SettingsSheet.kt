@@ -1,0 +1,99 @@
+package app.tirgo.ui
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.tirgo.R
+import app.tirgo.engine.Lang
+import app.tirgo.engine.Pair
+import app.tirgo.engine.UiState
+
+/** Everything that can be changed, in one sheet. New languages apply when it closes. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable internal fun SettingsSheet(s: UiState, act: Actions, close: () -> Unit) {
+    val p = LocalPalette.current
+    var mine by rememberSaveable { mutableStateOf(s.pair.mine) }
+    var theirs by rememberSaveable { mutableStateOf(s.pair.theirs) }
+    val sizes = remember { Lang.entries.associateWith(act.downloadMb) }
+    val done = { close(); act.setPair(Pair(mine, theirs)) }
+
+    @Composable fun <T> Choice(title: String, options: List<T>, chosen: T, label: @Composable (T) -> String, note: @Composable (T) -> String? = { null }, pick: (T) -> Unit) {
+        Text(title, Modifier.padding(top = 26.dp, bottom = 12.dp).semantics { heading() }, fontSize = 15.sp, color = p.soft)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (o in options) {
+                val on = o == chosen
+                val back by animateColorAsState(if (on) p.ink else p.ground, tween(180), label = "back")
+                Row(Modifier.clip(CircleShape).background(back).border(1.dp, if (on) p.ink else p.line, CircleShape)
+                    .selectable(on, role = Role.RadioButton) { pick(o) }.heightIn(min = 48.dp).padding(horizontal = 18.dp),
+                    Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
+                    Text(label(o), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = if (on) p.ground else p.ink)
+                    note(o)?.let { Text(it, fontSize = 13.sp, color = if (on) p.ground.copy(alpha = .7f) else p.soft) }
+                }
+            }
+        }
+    }
+
+    ModalBottomSheet(done, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = p.ground, contentColor = p.ink,
+        scrimColor = Color.Black.copy(alpha = .5f), dragHandle = { Box(Modifier.padding(top = 12.dp).size(36.dp, 4.dp).background(p.line, CircleShape)) }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp).padding(bottom = 20.dp)) {
+            val size: @Composable (Lang) -> String? = { l -> sizes.getValue(l).takeIf { it > 0 }?.let { stringResource(R.string.needs_mb, it) } }
+            // choosing the other side's language swaps the two
+            Choice(stringResource(R.string.my_language), Lang.entries, mine, { name(it) }, size) { if (it == theirs) theirs = mine; mine = it }
+            Choice(stringResource(R.string.their_language), Lang.entries, theirs, { name(it) }, size) { if (it == mine) mine = theirs; theirs = it }
+            Choice(stringResource(R.string.voice), listOf("noa", "adam"), s.voice, { stringResource(if (it == "noa") R.string.voice_noa else R.string.voice_adam) }) { act.setVoice(it) }
+            val ui = if (LocalLayoutDirection.current == LayoutDirection.Rtl) "he" else "en"
+            Choice(stringResource(R.string.app_language), listOf("he", "en"), ui, { if (it == "he") "עברית" else "English" }) { if (it != ui) act.setAppLanguage(it) }
+            Spacer(Modifier.height(24.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+            for ((label, open) in listOf(R.string.project to act.openProject, R.string.credits to act.openCredits)) {
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = open).heightIn(min = 52.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Text(stringResource(label), fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    Text(if (ui == "he") "↖" else "↗", fontSize = 18.sp, color = p.soft)
+                }
+            }
+        }
+    }
+}

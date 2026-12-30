@@ -1,0 +1,9 @@
+<resources>
+    <color name="icon_ground">#0B0B0D</color>
+    <color name="ground">#FFFFFF</color>
+    <style name="Tirgo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:windowSplashScreenBackground">@color/ground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_fg</item>
+    </style>
+</resources>

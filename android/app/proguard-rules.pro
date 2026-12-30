@@ -1,0 +1,2 @@
+-keep class ai.onnxruntime.** { *; }
+-keep class app.tirgo.engine.Native { *; }

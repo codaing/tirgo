@@ -1,0 +1,31 @@
+diff --git a/src/session.rs b/src/session.rs
+index 21ba657..5af4f43 100644
+--- a/src/session.rs
++++ b/src/session.rs
+@@ -38,7 +38,7 @@ const ONSET: usize = 5;
+ /// Frames of speech (0.4 s) behind words that stay when the next re-decode writes nothing.
+ const HEARD: usize = 10;
+ /// Audio a re-decode must have heard after a sentence end it writes before that sentence is frozen (s).
+-const SURE: f64 = 1.5;
++const SURE: f64 = 0.8;
+ /// Re-decoded length that forces a cut at the longest pause.
+ pub(crate) const CAP: i64 = 20 * SR;
+ /// Silence after the audio of a full pass (the model writes the last word only once it has heard some).
+@@ -548,7 +548,7 @@ impl<'m> Session<'m> {
+         // end of utterance: the end-of-turn head at 0.24 s of silence (it was trained on 0-0.5 s of silence after the
+         // speech), from a second pass over the turn so far (<= 30 s); ended at P > 0.5, frozen at 0.48 s of silence so
+         // the re-decode hears the word's end (speech before that cancels it); a "no" is asked again at 0.48 s; or
+-        // after 3 s of silence anyway (without the head: 1.6 s)
++        // after 0.8 s of silence anyway (without the head: 1.6 s)
+         if voiced {
+             self.spoke = true;
+             self.eou = false;
+@@ -593,7 +593,7 @@ impl<'m> Session<'m> {
+                 if end {
+                     self.end_sentence();
+                 }
+-            } else if q == if head { 75 } else { 40 } {
++            } else if q == if head { 20 } else { 40 } {
+                 self.end_sentence();
+             }
+             self.quiet = q - 1;
