@@ -1,15 +1,28 @@
-<a href="https://thewh1teagle.github.io/tirgo/"><img src="docs/images/banner.png" alt="Tirgo. They talk. You get it."></a>
+<div align="center">
 
-# Tirgo
+<a href="https://thewh1teagle.github.io/tirgo/"><img src="docs/images/hero.webp" alt="Tirgo. They talk. You get it." width="100%"></a>
 
-Live speech translation in your headphones. It runs entirely on your Android phone, even in airplane mode.
+<br><br>
 
-**[Download for Android](https://github.com/thewh1teagle/tirgo/releases/latest/download/tirgo.apk)** · [Try it in the browser](https://thewh1teagle.github.io/tirgo/)
+<a href="https://github.com/thewh1teagle/tirgo/releases/latest/download/tirgo.apk"><img src="docs/images/download.png" alt="Download for Android" height="56"></a>
 
-- **Listen.** They speak, you hear it in your language. Works with the screen off.
-- **Hold to answer.** Speak, let go, and your phone says it in theirs.
-- **Private.** No server and no account. What you say never leaves the phone.
+**[Hear it on the website](https://thewh1teagle.github.io/tirgo/)**
 
-English, Hebrew, Spanish, Italian, German and Russian, in any combination. Needs Android 12 or later, and one download of the languages you choose.
+<br>
 
-Building, credits and licences are in [docs](docs). Tirgo is [Apache-2.0](LICENSE).
+<img src="docs/images/screens.webp" alt="Tirgo translating what it hears, and speaking an answer" width="820">
+
+<br><br>
+
+### Turn off the internet. Nothing changes.
+
+Listening, translating and speaking all run on your phone.<br>
+No server, no account, nothing to leak.
+
+English · Hebrew · Spanish · Italian · German · Russian
+
+<br>
+
+<sub>Android 12 or later · [Docs](docs) · [Apache-2.0](LICENSE)</sub>
+
+</div>

@@ -2,8 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { play } from '../audio'
 import { SiteLanguage, useCopy } from '../copy'
-import { codes, type Lang, languages } from '../languages'
-import { Words } from './Words'
+import { codes, direction, type Lang, languages } from '../languages'
 
 export function Languages() {
   const t = useCopy()
@@ -35,7 +34,7 @@ export function Languages() {
             <AnimatePresence initial={false}>
               {open === l && (
                 <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ type: 'spring', duration: 0.45, bounce: 0 }}>
-                  <Words className="spoken" text={languages[l].reply} lang={l} seconds={1} />
+                  <p className="spoken" lang={l} dir={direction(l)}>{languages[l].reply}</p>
                 </motion.div>
               )}
             </AnimatePresence>

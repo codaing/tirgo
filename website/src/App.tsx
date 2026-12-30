@@ -1,6 +1,7 @@
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Demo } from './components/Demo'
+import { Conversation } from './components/Conversation'
+import { Horizon } from './components/Horizon'
 import { Languages } from './components/Languages'
 import { Offline } from './components/Offline'
 import { copy, type Site, SiteLanguage } from './copy'
@@ -38,30 +39,25 @@ export function App() {
         </nav>
         <main key={site}>
           <section className="hero">
-            <div>
-              <h1>
-                {t.title.map((line, i) => (
-                  <motion.span key={line} initial={{ opacity: 0, y: 24, filter: 'blur(10px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                    transition={{ duration: 0.8, delay: i * 0.35, ease: [0.2, 0.8, 0.2, 1] }}>{line}</motion.span>
-                ))}
-              </h1>
-              <p className="lead">{t.lead}</p>
-              <div className="actions">
-                <a className="button" href={APK}>{t.download}</a>
-                <a className="quiet" href={REPO}>{t.source}</a>
-              </div>
-            </div>
-            <Demo />
+            <h1>
+              {t.title.map((line, i) => (
+                <motion.span key={line} initial={{ opacity: 0, y: 28, filter: 'blur(12px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.9, delay: i * 0.3, ease: [0.2, 0.8, 0.2, 1] }}>{line} </motion.span>
+              ))}
+            </h1>
+            <p className="lead">{t.lead}</p>
+            <a className="button" href={APK}>{t.download}</a>
+            <Conversation />
           </section>
           <Offline />
           <section className="ways">
-            <figure>
+            <figure className="they">
               <img src={asset(`listen-${site}.webp`)} alt="" width="720" height="1554" loading="lazy" />
-              <figcaption><h3>{t.listenTitle}</h3><p className="soft">{t.listenBody}</p></figcaption>
+              <figcaption><h3>{t.listenTitle}</h3><p>{t.listenBody}</p></figcaption>
             </figure>
-            <figure>
+            <figure className="you">
               <img src={asset(`hold-${site}.webp`)} alt="" width="720" height="1554" loading="lazy" />
-              <figcaption><h3>{t.holdTitle}</h3><p className="soft">{t.holdBody}</p></figcaption>
+              <figcaption><h3>{t.holdTitle}</h3><p>{t.holdBody}</p></figcaption>
             </figure>
           </section>
           <Languages />
@@ -69,6 +65,7 @@ export function App() {
             <h2>{t.endTitle}</h2>
             <a className="button" href={APK}>{t.download}</a>
             <p className="soft">{t.needs}</p>
+            <Horizon mood="you" top={0.45} />
           </section>
         </main>
         <footer>
