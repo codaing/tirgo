@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://thewh1teagle.github.io/tirgo/"><img src="docs/images/hero.webp" alt="Tirgo. They talk. You get it." width="100%"></a>
+<a href="https://thewh1teagle.github.io/tirgo/"><img src="docs/images/conversation.webp" alt="Tirgo. They talk. You get it." width="100%"></a>
 
 <br>
 
