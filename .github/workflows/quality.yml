@@ -69,6 +69,7 @@ jobs:
       - run: just apk
         env:
           ORG_GRADLE_PROJECT_tirgoCompileSdk: '36'
+          ORG_GRADLE_PROJECT_tirgoComposeBom: '2025.10.00'
       - uses: actions/upload-artifact@v4
         with:
           name: tirgo-experimental-apk
