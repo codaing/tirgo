@@ -14,3 +14,5 @@ Tirgo's own code is Apache-2.0. It stands on these projects:
 | Flags | [Circle Flags](https://github.com/HatScripts/circle-flags) | MIT |
 | Typeface | [Heebo](https://github.com/OdedEzer/heebo) | OFL 1.1 |
 | Handwriting | [Gveret Levin](https://github.com/AlefAlefAlef/gveret-levin) | OFL 1.1 |
+
+Optional quality mode: [Tencent Hy-MT3-1.8B GGUF](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF) (Apache-2.0), [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT). Model download is pinned by revision, size and SHA-256. See docs/HYBRID.md.

@@ -75,4 +75,9 @@
     <string name="update_installing">Installing version %1$s</string>
     <string name="updated_title">Tirgo is now version %1$s</string>
     <string name="updated_body">Tap to continue.</string>
+    <string name="translation_quality">Translation quality</string>
+    <string name="quality_fast">Fast</string>
+    <string name="quality_high">High quality (1.35 GB)</string>
+    <string name="quality_note">Optional offline Chinese–English model. Preview is fast; speech waits until the sentence ends. Extra storage and RAM required.</string>
+    <string name="quality_error">The quality model failed on a translation or could not load. The fast model was used instead.</string>
 </resources>

@@ -82,6 +82,12 @@ import app.tirgo.update.UpdateState
             // choosing the other side's language swaps the two
             LanguageField(stringResource(R.string.my_language), mine, act.downloadMb) { if (it == theirs) theirs = mine; mine = it }
             LanguageField(stringResource(R.string.their_language), theirs, act.downloadMb) { if (it == mine) mine = theirs; theirs = it }
+            if (setOf(s.pair.mine.code, s.pair.theirs.code) == setOf("en", "zh") && mine == s.pair.mine && theirs == s.pair.theirs) {
+                Choice(stringResource(R.string.translation_quality), listOf(false, true), s.quality, { stringResource(if (it) R.string.quality_high else R.string.quality_fast) }) {
+                    if (it != s.quality) { close(); act.setQuality(it) }
+                }
+                Text(stringResource(if (s.qualityError) R.string.quality_error else R.string.quality_note), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
+            }
             Choice(stringResource(R.string.live_hear), listOf(true, false), s.liveHear, { stringResource(if (it) R.string.live_on else R.string.live_hear_off) }) { act.setLiveHear(it) }
             if (s.liveHear) Text(stringResource(R.string.live_hear_note), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
             Choice(stringResource(R.string.live_talk), listOf(true, false), s.liveTalk, { stringResource(if (it) R.string.live_on else R.string.live_talk_off) }) { act.setLiveTalk(it) }

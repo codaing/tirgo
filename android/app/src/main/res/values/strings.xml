@@ -76,4 +76,9 @@
     <string name="update_installing">מתקין את גרסה %1$s</string>
     <string name="updated_title">עודכנו לגרסה %1$s</string>
     <string name="updated_body">לחצו כדי להמשיך.</string>
+    <string name="translation_quality">איכות תרגום</string>
+    <string name="quality_fast">מהיר</string>
+    <string name="quality_high">איכות גבוהה (1.35 GB)</string>
+    <string name="quality_note">איכות גבוהה לסינית ואנגלית. התרגום הקולי ממתין לסוף המשפט. מומלץ מכשיר עם זיכרון פנוי רב.</string>
+    <string name="quality_error">המודל לא הצליח לתרגם. נעשה שימוש במודל המהיר.</string>
 </resources>

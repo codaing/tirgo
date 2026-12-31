@@ -27,6 +27,10 @@ class Settings(context: Context) {
     var liveTalk: Boolean
         get() = p.getBoolean("live_talk", false)
         set(v) = p.edit().putBoolean("live_talk", v).apply()
+    /** Optional sentence-final model for Mandarin Chinese / English. */
+    var quality: Boolean
+        get() = p.getBoolean("quality", false)
+        set(v) = p.edit().putBoolean("quality", v).apply()
     /** The saved app language, or the supported system language when unset. */
     var ui: String
         get() = resolveUiLanguage(p.getString("ui", null), Resources.getSystem().configuration.locales[0].language)

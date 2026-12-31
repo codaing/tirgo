@@ -25,8 +25,15 @@ class ModelStore(context: Context) {
         }
     }
 
+    private val qualityModel = Model(
+        "Hy-MT3-1.8B-Q4_K_M.gguf",
+        "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf",
+        false, 1348432160L, 1348432160L,
+        "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942", setOf("en", "zh")
+    )
+
     /** Hashes each file once; after that its size is enough. */
-    fun missing(langs: Set<String>): List<Model> = all.filter { it.langs.isEmpty() || it.langs.any(langs::contains) }.filterNot { m ->
+    fun missing(langs: Set<String>, quality: Boolean = false): List<Model> = (all.filter { it.langs.isEmpty() || it.langs.any(langs::contains) } + if (quality && langs == setOf("en", "zh")) listOf(qualityModel) else emptyList()).filterNot { m ->
         val f = File(dir, m.name)
         f.length() == m.size && (verified.getString(m.name, null) == m.sha256 || (hash(f) == m.sha256).also { if (it) markVerified(m) })
     }
@@ -44,7 +51,7 @@ class ModelStore(context: Context) {
 
     /** Files that an earlier version of the app used. */
     fun removeOld() {
-        val names = all.map { it.name }.toSet()
+        val names = all.map { it.name }.toSet() + qualityModel.name
         dir.listFiles()?.filter { it.name.removeSuffix(".part") !in names }?.forEach(File::delete)
     }
 

@@ -42,6 +42,8 @@ data class UiState(
     val headphones: Boolean = false,
     val level: Float = 0f,
     val lines: List<Line> = emptyList(),
+    val quality: Boolean = false,
+    val qualityError: Boolean = false,
 )
 
 /**
@@ -65,12 +67,12 @@ class Engine private constructor(private val context: Context) {
         data object Close : Input
         class Load(val pair: Pair, val done: () -> Unit) : Input
     }
-    private sealed interface Work { class Load(val pair: Pair, val done: () -> Unit) : Work }
+    private sealed interface Work { class Load(val pair: Pair, val quality: Boolean = false, val done: () -> Unit) : Work }
     private class Job(val from: Lang, val to: Lang, val id: Long, val mine: Boolean, val text: String, val final: Boolean, val aloud: Boolean, val live: Boolean, val epoch: Int, val at: Long) : Work
     private class Clip(val mine: Boolean, val live: Boolean, val pcm: FloatArray, val epoch: Int, val at: Long)
 
     private val settings = Settings(context)
-    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome) })
+    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome, quality = it.quality && it.pair.isChineseEnglish()) })
     val state: StateFlow<UiState> = ui
 
     private val store = ModelStore(context)
@@ -95,11 +97,12 @@ class Engine private constructor(private val context: Context) {
 
     private val loader = java.util.concurrent.Executors.newSingleThreadExecutor()
     private var started = false
+    private var workingQuality = false
     private var working: Pair? = null // the last languages that loaded
 
     init { if (settings.welcomed) loader.execute { prepare() } }
 
-    private fun missing() = settings.pair.let { store.missing(setOf(it.mine.code, it.theirs.code)) }
+    private fun missing() = settings.pair.let { store.missing(setOf(it.mine.code, it.theirs.code), settings.quality) }
     fun downloadMb(lang: Lang) = store.downloadMb(lang.code)
 
     /** Main thread. Listening goes on in the new languages by itself (see [autoListen]). */
@@ -109,12 +112,27 @@ class Engine private constructor(private val context: Context) {
         setListening(false)
         epoch.incrementAndGet()
         settings.pair = pair
+        if (!pair.isChineseEnglish()) settings.quality = false
         settings.welcomed = true
-        ui.update { it.copy(pair = pair, phase = Phase.Loading) }
+        ui.update { it.copy(pair = pair, phase = Phase.Loading, quality = settings.quality, qualityError = false) }
         loader.execute { prepare() }
     }
 
-    fun goBack() { working?.let(::setPair) }
+    fun goBack() {
+        val old = working ?: return
+        if (old == settings.pair) setQuality(workingQuality) else setPair(old)
+    }
+
+    fun setQuality(on: Boolean) {
+        if (!settings.pair.isChineseEnglish() || on == settings.quality ||
+            ui.value.phase !in setOf(Phase.Ready, Phase.NeedsModels)) return
+        release()
+        setListening(false)
+        epoch.incrementAndGet()
+        settings.quality = on
+        ui.update { it.copy(quality = on, qualityError = false, phase = Phase.Loading) }
+        loader.execute { prepare() }
+    }
 
     fun setVoice(voice: String) {
         settings.voice = voice
@@ -188,12 +206,14 @@ class Engine private constructor(private val context: Context) {
             thread(name = "play") { play() }
         }
         val pair = settings.pair
+        val quality = settings.quality && pair.isChineseEnglish()
         toTranslate.clear()
         input += Input.Load(pair) { ready.countDown() }
-        toTranslate += Work.Load(pair) { ready.countDown() }
+        toTranslate += Work.Load(pair, quality) { ready.countDown() }
         toSpeak += Work.Load(pair) {} // the voice takes longer; what it should say waits for it
         ready.await()
         working = pair
+        workingQuality = settings.quality
         store.removeOld()
         if (pair == settings.pair) ui.update { it.copy(phase = Phase.Ready, error = null, headphones = speaker.headphones() != null) }
     }
@@ -293,7 +313,7 @@ class Engine private constructor(private val context: Context) {
 
         fun handle(events: String, aloud: Boolean) {
             // on the speaker the microphone is off while the phone talks: live, the other side's next words would be lost
-            val live = aloud && (if (mine) pair.theirs else pair.mine).voice != null && ui.value.let { if (mine) it.liveTalk else it.liveHear && it.headphones }
+            val live = !ui.value.quality && aloud && (if (mine) pair.theirs else pair.mine).voice != null && ui.value.let { if (mine) it.liveTalk else it.liveHear && it.headphones }
             for (e in events.lineSequence()) {
                 val text = e.drop(2).trim()
                 if (text.none { it.isLetterOrDigit() }) continue
@@ -344,6 +364,7 @@ class Engine private constructor(private val context: Context) {
         var pair: Pair? = null
         val loaded = HashMap<Lang, Long>() // by the language translated from
         var live = 0L // the sentence being spoken in parts
+        var quality: QualityTranslator? = null
         while (true) {
             val j = when (val w: Work = toTranslate.take()) {
                 is Work.Load -> {
@@ -354,6 +375,23 @@ class Engine private constructor(private val context: Context) {
                         loaded[pair.mine] = Native.mtLoad(core, dir.path, pair.mine.code, pair.theirs.code, threads)
                         loaded[pair.theirs] = Native.mtLoad(core, dir.path, pair.theirs.code, pair.mine.code, threads)
                     }
+                    live = 0L
+                    if (!w.quality) {
+                        quality?.close()
+                        quality = null
+                    } else if (quality == null) {
+                        try {
+                            quality = QualityTranslator(File(dir, "Hy-MT3-1.8B-Q4_K_M.gguf"), threads)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "quality backend unavailable; using tinytranslate", e)
+                            settings.quality = false
+                            ui.update { it.copy(quality = false, qualityError = true) }
+                        } catch (e: LinkageError) {
+                            Log.w(TAG, "quality backend unavailable; using tinytranslate", e)
+                            settings.quality = false
+                            ui.update { it.copy(quality = false, qualityError = true) }
+                        }
+                    }
                     w.done()
                     continue
                 }
@@ -363,7 +401,15 @@ class Engine private constructor(private val context: Context) {
             val tr = loaded.getValue(j.from)
             val t: String
             val say: String
-            if (j.live || j.id == live) { // what was already said stays, whatever changed since
+            if (quality != null && j.final && !j.live && j.id != live) {
+                val better = try { quality.translate(j.text, j.to.code) } catch (e: Exception) {
+                    Log.w(TAG, "quality translation failed; using tinytranslate", e)
+                    ""
+                }
+                if (better.isBlank()) ui.update { it.copy(qualityError = true) }
+                t = better.ifBlank { Native.mtTranslate(tr, j.text, 4, 0) }
+                say = t
+            } else if (j.live || j.id == live) { // what was already said stays, whatever changed since
                 val r = Native.mtLive(tr, j.text, j.id != live, j.final, 0).split('\n')
                 live = if (j.final) 0 else j.id
                 t = r[0]
