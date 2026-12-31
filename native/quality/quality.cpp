@@ -17,12 +17,20 @@ Quality *quality_load(const std::string &path, int threads) {
     auto mp = llama_model_default_params();
     mp.n_gpu_layers = 0;
     mp.load_mode = LLAMA_LOAD_MODE_MMAP;
+#ifdef TIRGO_KLEIDIAI
+    // KleidiAI's weight buffer is essential to use its accelerated kernels.
+    // The generic repacker is disabled by CMake; runtime feature checks are upstream.
+    mp.use_extra_bufts = true;
+#else
+    // Prefer directly mapped GGUF weights over anonymous repacked copies.
+    mp.use_extra_bufts = false;
+#endif
     q->model = llama_model_load_from_file(path.c_str(), mp);
     if (!q->model) return nullptr;
     auto cp = llama_context_default_params();
     cp.n_ctx = 1024;
     cp.n_batch = 512;
-    cp.n_ubatch = 256;
+    cp.n_ubatch = 64;
     cp.n_threads = cp.n_threads_batch = std::clamp(threads, 1, 4);
     q->ctx = llama_init_from_model(q->model, cp);
     return q->ctx ? q.release() : nullptr;

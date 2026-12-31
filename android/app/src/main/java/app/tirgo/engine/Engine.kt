@@ -133,11 +133,11 @@ class Engine private constructor(private val context: Context) {
 
     fun goBack() {
         val old = working ?: run { setQuality("fast"); return }
-        if (old == settings.pair) setQuality(false) else setPair(old)
+        if (old == settings.pair) setQuality("fast") else setPair(old)
     }
 
     fun setQuality(mode: String) {
-        if (mode !in setOf("auto", "fast", "force") || !settings.pair.isChineseEnglish() || mode == settings.qualityMode ||
+        if (mode !in setOf("auto", "fast", "force") || !settings.pair.isChineseEnglish() || (mode == settings.qualityMode && !(mode == "force" && !ui.value.quality)) ||
             ui.value.phase !in setOf(Phase.Ready, Phase.NeedsModels)) return
         release()
         setListening(false)
