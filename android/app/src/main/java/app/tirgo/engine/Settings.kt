@@ -27,10 +27,10 @@ class Settings(context: Context) {
     var liveTalk: Boolean
         get() = p.getBoolean("live_talk", false)
         set(v) = p.edit().putBoolean("live_talk", v).apply()
-    /** Automatically select a safe quality backend; false forces the small model. */
-    var quality: Boolean
-        get() = p.getBoolean("quality_auto", true)
-        set(v) = p.edit().putBoolean("quality_auto", v).apply()
+    /** Auto respects memory estimates; force explicitly opts in to experimental Q4. */
+    var qualityMode: String
+        get() = p.getString("quality_mode", null) ?: if (p.getBoolean("quality_auto", true)) "auto" else "fast"
+        set(v) = p.edit().putString("quality_mode", v).apply()
     /** The saved app language, or the supported system language when unset. */
     var ui: String
         get() = resolveUiLanguage(p.getString("ui", null), Resources.getSystem().configuration.locales[0].language)

@@ -86,4 +86,6 @@
     <string name="chinese_voice_missing">Chinese speech requires an installed offline Mandarin voice in Android text-to-speech settings.</string>
     <string name="quality_fallback">The last translation used the small model to avoid a long wait.</string>
     <string name="chinese_voice_device">Device voice</string>
+    <string name="quality_force">Force High Quality</string>
+    <string name="quality_force_warning">Ignore the automatic RAM recommendation and attempt the 1.35 GB model. The app may be slow or Android may close it if memory is insufficient. A low-memory emergency or failed translation still uses the small model. Force mode allows up to 12 seconds for large-model inference.</string>
 </resources>

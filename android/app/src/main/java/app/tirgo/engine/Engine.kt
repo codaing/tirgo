@@ -46,7 +46,7 @@ data class UiState(
     val quality: Boolean = false,
     val qualityError: Boolean = false,
     val qualityFallback: Boolean = false,
-    val qualityAuto: Boolean = true,
+    val qualityMode: String = "auto",
     val chineseVoice: Boolean = false,
     val ramGiB: Float = 0f,
     val availableGiB: Float = 0f,
@@ -78,7 +78,7 @@ class Engine private constructor(private val context: Context) {
     private class Clip(val mine: Boolean, val live: Boolean, val pcm: FloatArray, val epoch: Int, val at: Long)
 
     private val settings = Settings(context)
-    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome, qualityAuto = it.quality) })
+    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome, qualityMode = it.qualityMode) })
     val state: StateFlow<UiState> = ui
 
     private val store = ModelStore(context)
@@ -107,8 +107,8 @@ class Engine private constructor(private val context: Context) {
     private fun ram() = ActivityManager.MemoryInfo().also(memory::getMemoryInfo)
     private fun chooseQuality(): Boolean {
         val m = ram()
-        val selected = DeviceQuality.choose(settings.quality, settings.pair.isChineseEnglish(), m.totalMem, m.availMem, m.threshold, m.lowMemory, memory.isLowRamDevice)
-        ui.update { it.copy(quality = selected, qualityAuto = settings.quality, ramGiB = m.totalMem.toFloat() / DeviceQuality.GIB, availableGiB = m.availMem.toFloat() / DeviceQuality.GIB) }
+        val selected = DeviceQuality.choose(settings.qualityMode, settings.pair.isChineseEnglish(), m.totalMem, m.availMem, m.threshold, m.lowMemory, memory.isLowRamDevice)
+        ui.update { it.copy(quality = selected, qualityMode = settings.qualityMode, ramGiB = m.totalMem.toFloat() / DeviceQuality.GIB, availableGiB = m.availMem.toFloat() / DeviceQuality.GIB) }
         return selected
     }
     private var working: Pair? = null // the last languages that loaded
@@ -131,18 +131,18 @@ class Engine private constructor(private val context: Context) {
     }
 
     fun goBack() {
-        val old = working ?: run { setQuality(false); return }
+        val old = working ?: run { setQuality("fast"); return }
         if (old == settings.pair) setQuality(false) else setPair(old)
     }
 
-    fun setQuality(on: Boolean) {
-        if (!settings.pair.isChineseEnglish() || on == settings.quality ||
+    fun setQuality(mode: String) {
+        if (mode !in setOf("auto", "fast", "force") || !settings.pair.isChineseEnglish() || mode == settings.qualityMode ||
             ui.value.phase !in setOf(Phase.Ready, Phase.NeedsModels)) return
         release()
         setListening(false)
         epoch.incrementAndGet()
-        settings.quality = on
-        ui.update { it.copy(qualityAuto = on, qualityError = false, qualityFallback = false, phase = Phase.Loading) }
+        settings.qualityMode = mode
+        ui.update { it.copy(qualityMode = mode, qualityError = false, qualityFallback = false, phase = Phase.Loading) }
         loader.execute { prepare() }
     }
 
@@ -395,7 +395,7 @@ class Engine private constructor(private val context: Context) {
                     } else if (quality == null) {
                         try {
                             val m = ram()
-                            check(DeviceQuality.choose(true, true, m.totalMem, m.availMem, m.threshold, m.lowMemory, memory.isLowRamDevice)) { "Not enough RAM for quality model" }
+                            check(DeviceQuality.choose(settings.qualityMode, true, m.totalMem, m.availMem, m.threshold, m.lowMemory, memory.isLowRamDevice)) { "Not enough RAM for quality model" }
                             quality = QualityTranslator(File(dir, "Hy-MT3-1.8B-Q4_K_M.gguf"), threads)
                         } catch (e: Exception) {
                             Log.w(TAG, "quality backend unavailable; using tinytranslate", e)
@@ -417,14 +417,14 @@ class Engine private constructor(private val context: Context) {
             if (!j.final && j.epoch != epoch.get()) continue
             if (quality != null && j.final) {
                 val m = ram()
-                if (DeviceQuality.underPressure(m.availMem, m.threshold, m.lowMemory)) {
+                if (if (settings.qualityMode == "force") m.lowMemory else DeviceQuality.underPressure(m.availMem, m.threshold, m.lowMemory)) {
                     quality.close()
                     quality = null
                     ui.update { it.copy(quality = false, qualityError = true, availableGiB = m.availMem.toFloat() / DeviceQuality.GIB) }
                 }
             }
             if (quality != null && j.final && !j.live && j.id != live) {
-                val budget = DeviceQuality.remainingMs((System.nanoTime() - j.at) / 1_000_000)
+                val budget = DeviceQuality.remainingMs((System.nanoTime() - j.at) / 1_000_000, settings.qualityMode == "force")
                 val began = System.nanoTime()
                 val better = try { if (budget < 300 || j.epoch != epoch.get()) "" else quality.translate(j.text, j.to.code, budget) } catch (e: Exception) {
                     Log.w(TAG, "quality translation failed; using tinytranslate", e)

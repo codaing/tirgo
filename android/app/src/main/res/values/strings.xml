@@ -87,4 +87,6 @@
     <string name="chinese_voice_missing">דיבור בסינית דורש התקנת קול סיני לא מקוון בהגדרות המכשיר.</string>
     <string name="quality_fallback">התרגום האחרון השתמש במודל הקטן כדי למנוע המתנה ממושכת.</string>
     <string name="chinese_voice_device">קול המכשיר</string>
+    <string name="quality_force">כפיית איכות גבוהה</string>
+    <string name="quality_force_warning">התעלמות מהמלצת הזיכרון וניסיון להשתמש במודל 1.35 GB. המכשיר עלול לסגור את האפליקציה אם אין די זיכרון. בעת תקלה יופעל המודל הקטן.</string>
 </resources>
