@@ -18,7 +18,8 @@ android {
         }
     }
     namespace = "app.tirgo"
-    compileSdk = 37
+    // CI may use the stable target SDK when API 37 is unavailable on the runner.
+    compileSdk = providers.gradleProperty("tirgoCompileSdk").orNull?.toInt() ?: 37
     defaultConfig {
         applicationId = "app.tirgo"
         minSdk = 31

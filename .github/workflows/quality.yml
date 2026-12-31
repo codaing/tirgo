@@ -63,10 +63,12 @@ jobs:
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked --version 4.1.2
           cargo install just --locked
-          sdkmanager --install "platforms;android-37" "ndk;28.2.13676358"
+          sdkmanager --install "platforms;android-36" "ndk;28.2.13676358"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
       - run: just setup
       - run: just apk
+        env:
+          ORG_GRADLE_PROJECT_tirgoCompileSdk: '36'
       - uses: actions/upload-artifact@v4
         with:
           name: tirgo-experimental-apk
