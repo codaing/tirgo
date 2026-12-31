@@ -184,7 +184,7 @@ private fun plain(s: String) = java.text.Normalizer.normalize(s.lowercase(Locale
                     drawLine(p.ink, Offset(0f, size.height * .55f), Offset(size.width * .36f, size.height), 2.2.dp.toPx(), StrokeCap.Round)
                     drawLine(p.ink, Offset(size.width * .36f, size.height), Offset(size.width, 0f), 2.2.dp.toPx(), StrokeCap.Round)
                 } else {
-                    val notes = listOfNotNull(stringResource(R.string.no_voice).takeIf { e.lang.voice == null }, stringResource(R.string.needs_mb, e.mb).takeIf { e.mb > 0 })
+                    val notes = listOfNotNull(stringResource(if (e.lang.code == "zh") R.string.chinese_voice_device else R.string.no_voice).takeIf { e.lang.voice == null }, stringResource(R.string.needs_mb, e.mb).takeIf { e.mb > 0 })
                     Text(notes.joinToString(" · "), fontSize = 13.sp, color = p.soft)
                 }
             }

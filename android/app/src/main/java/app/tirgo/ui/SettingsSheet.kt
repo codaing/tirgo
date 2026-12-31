@@ -88,6 +88,7 @@ import app.tirgo.update.UpdateState
                 }
                 Text(stringResource(if (s.chineseVoice) R.string.chinese_voice_ready else R.string.chinese_voice_missing), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
                 Text(stringResource(R.string.quality_ram, s.ramGiB, s.availableGiB, stringResource(if (s.quality) R.string.quality_high else R.string.quality_fast)), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
+                if (s.qualityFallback) Text(stringResource(R.string.quality_fallback), Modifier.padding(top = 10.dp), fontSize = 14.sp, color = p.soft)
                 Text(stringResource(if (s.qualityError) R.string.quality_error else R.string.quality_note), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
             }
             Choice(stringResource(R.string.live_hear), listOf(true, false), s.liveHear, { stringResource(if (it) R.string.live_on else R.string.live_hear_off) }) { act.setLiveHear(it) }

@@ -45,6 +45,7 @@ data class UiState(
     val lines: List<Line> = emptyList(),
     val quality: Boolean = false,
     val qualityError: Boolean = false,
+    val qualityFallback: Boolean = false,
     val qualityAuto: Boolean = true,
     val chineseVoice: Boolean = false,
     val ramGiB: Float = 0f,
@@ -125,7 +126,7 @@ class Engine private constructor(private val context: Context) {
         epoch.incrementAndGet()
         settings.pair = pair
         settings.welcomed = true
-        ui.update { it.copy(pair = pair, phase = Phase.Loading, quality = false, qualityError = false) }
+        ui.update { it.copy(pair = pair, phase = Phase.Loading, quality = false, qualityError = false, qualityFallback = false) }
         loader.execute { prepare() }
     }
 
@@ -141,7 +142,7 @@ class Engine private constructor(private val context: Context) {
         setListening(false)
         epoch.incrementAndGet()
         settings.quality = on
-        ui.update { it.copy(qualityAuto = on, qualityError = false, phase = Phase.Loading) }
+        ui.update { it.copy(qualityAuto = on, qualityError = false, qualityFallback = false, phase = Phase.Loading) }
         loader.execute { prepare() }
     }
 
@@ -193,7 +194,8 @@ class Engine private constructor(private val context: Context) {
 
     /** After an update of the app. [begun] runs once the download has. */
     fun downloadMissing(begun: () -> Unit) = loader.execute {
-        if (ui.value.phase == Phase.NeedsModels) {
+        // The optional 1.35 GB model requires explicit approval, even after app updates.
+        if (ui.value.phase == Phase.NeedsModels && !ui.value.quality) {
             download()
             try { begun() } catch (e: RuntimeException) { Log.w(TAG, "cannot download in the background", e) }
         }
@@ -418,7 +420,7 @@ class Engine private constructor(private val context: Context) {
                 if (DeviceQuality.underPressure(m.availMem, m.threshold, m.lowMemory)) {
                     quality.close()
                     quality = null
-                    ui.update { it.copy(quality = false, qualityError = true) }
+                    ui.update { it.copy(quality = false, qualityError = true, availableGiB = m.availMem.toFloat() / DeviceQuality.GIB) }
                 }
             }
             if (quality != null && j.final && !j.live && j.id != live) {
@@ -428,6 +430,7 @@ class Engine private constructor(private val context: Context) {
                     Log.w(TAG, "quality translation failed; using tinytranslate", e)
                     ""
                 }
+                ui.update { it.copy(qualityFallback = better.isBlank()) }
                 Log.i(TAG, "quality final: ${(System.nanoTime() - began) / 1_000_000} ms; fallback=${better.isBlank()}")
                 t = better.ifBlank { Native.mtTranslate(tr, j.text, 4, 0) }
                 say = t

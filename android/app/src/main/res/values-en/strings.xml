@@ -84,4 +84,6 @@
     <string name="quality_ram">RAM: %1$.1f GiB total / %2$.1f GiB available. Selected: %3$s</string>
     <string name="chinese_voice_ready">Offline Mandarin voice is available.</string>
     <string name="chinese_voice_missing">Chinese speech requires an installed offline Mandarin voice in Android text-to-speech settings.</string>
+    <string name="quality_fallback">The last translation used the small model to avoid a long wait.</string>
+    <string name="chinese_voice_device">Device voice</string>
 </resources>
