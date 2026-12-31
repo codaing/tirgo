@@ -1,0 +1,134 @@
+name: Low-RAM Generic and KleidiAI APKs
+on:
+  push:
+    branches: [quality-lowram-apks]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lowram-apks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install toolchain
+        run: |
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --locked --version 4.1.2
+          cargo install just --locked
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          sdkmanager --install "platforms;android-36" "ndk;28.2.13676358"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - run: just setup
+      - name: Build Generic ARM low-memory APK
+        run: |
+          just apk
+          cp tirgo.apk tirgo-lowram-generic.apk
+        env:
+          TIRGO_QUALITY_VARIANT: generic
+          ORG_GRADLE_PROJECT_tirgoQualityVariant: generic
+          ORG_GRADLE_PROJECT_tirgoCompileSdk: '36'
+          ORG_GRADLE_PROJECT_tirgoComposeBom: '2025.10.00'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tirgo-lowram-generic
+          path: tirgo-lowram-generic.apk
+          if-no-files-found: error
+      - name: Build KleidiAI low-memory stress-test APK
+        run: |
+          # Reuse the same native ASR, tiny MT and signing key from the first build.
+          bash scripts/build-quality.sh
+          cd android
+          ./gradlew :app:assembleRelease
+          cd ..
+          cp android/app/build/outputs/apk/release/app-release.apk tirgo-lowram-kleidiai.apk
+        env:
+          TIRGO_QUALITY_VARIANT: kleidiai
+          ORG_GRADLE_PROJECT_tirgoQualityVariant: kleidiai
+          ORG_GRADLE_PROJECT_tirgoCompileSdk: '36'
+          ORG_GRADLE_PROJECT_tirgoComposeBom: '2025.10.00'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tirgo-lowram-kleidiai
+          path: tirgo-lowram-kleidiai.apk
+          if-no-files-found: error
+      - name: Verify APKs and matching signatures
+        run: |
+          for apk in tirgo-lowram-generic.apk tirgo-lowram-kleidiai.apk; do
+            unzip -tq "$apk"
+            unzip -l "$apk" | grep 'lib/arm64-v8a/libtirgo_quality.so'
+          done
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          for apk in tirgo-lowram-generic.apk tirgo-lowram-kleidiai.apk; do
+            "$signer" verify --print-certs "$apk" | grep 'certificate SHA-256 digest' > "$apk.cert"
+          done
+          diff tirgo-lowram-generic.apk.cert tirgo-lowram-kleidiai.apk.cert
+      - name: Build debug replay APK (KleidiAI)
+        run: cd android && ./gradlew :app:assembleDebug
+        env:
+          ORG_GRADLE_PROJECT_tirgoQualityVariant: kleidiai
+          ORG_GRADLE_PROJECT_tirgoCompileSdk: '36'
+          ORG_GRADLE_PROJECT_tirgoComposeBom: '2025.10.00'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tirgo-lowram-kleidiai-debug-benchmark
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+  host-smoke:
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [generic, kleidiai]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test RAM and timeout policy
+        run: |
+          kotlinc android/app/src/main/java/app/tirgo/engine/DeviceQuality.kt android/app/src/main/java/app/tirgo/engine/MandarinWave.kt tests/DeviceQualityTest.kt -include-runtime -d /tmp/device-quality-tests.jar
+          java -jar /tmp/device-quality-tests.jar
+      - name: Build native quality bridge
+        run: |
+          bash scripts/setup-quality.sh
+          kai=OFF; if [ "${{ matrix.variant }}" = kleidiai ]; then kai=ON; fi
+          cmake -S native/quality -B third_party/quality-host-build -DCMAKE_BUILD_TYPE=Release -DTIRGO_KLEIDIAI="$kai"
+          cmake --build third_party/quality-host-build --target quality_smoke --parallel 2
+      - name: Fetch and verify model
+        run: |
+          python -m pip install huggingface_hub==0.30.2
+          python - <<'PY'
+          import hashlib, pathlib
+          from huggingface_hub import hf_hub_download
+          p = pathlib.Path(hf_hub_download("tencent/Hy-MT3-1.8B-GGUF", "Hy-MT3-1.8B-Q4_K_M.gguf", revision="02969629feae5b30a9c084179517a5de188f8862"))
+          assert p.stat().st_size == 1348432160
+          with p.open("rb") as f:
+              assert hashlib.file_digest(f, "sha256").hexdigest() == "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942"
+          pathlib.Path("quality-model-path").write_text(str(p))
+          PY
+      - name: Run real model through same C++ code as Android
+        run: |
+          mkdir -p results
+          set -o pipefail
+          /usr/bin/time -v third_party/quality-host-build/quality_smoke "$(cat quality-model-path)" 2>results/native-memory.txt | tee results/native-smoke.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lowram-smoke-${{ matrix.variant }}
+          path: results/
