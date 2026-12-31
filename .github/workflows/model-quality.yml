@@ -1,0 +1,49 @@
+name: Quantized model comparison
+on:
+  push:
+    branches: [quality-models]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: model-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up CPU inference
+        run: |
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers==4.51.3' 'ctranslate2==4.6.0' 'sentencepiece==0.2.0' sacremoses
+      - name: Prepare tinytranslate baseline
+        run: |
+          mkdir -p third_party results
+          git init -q third_party/tinytranslate
+          git -C third_party/tinytranslate fetch --depth 1 https://github.com/dkaraush/tinytranslate 7a5531ca12c0712394664dd7dc9f94d888c9a6c5
+          git -C third_party/tinytranslate checkout FETCH_HEAD
+          git -C third_party/tinytranslate apply ../../native/patches/tinytranslate-prefix.patch
+          git show a3af110454022d1a2da4c16b6a020b325745f76a:native/src/live.rs > bench/quality/src/original.rs
+          cargo build --release --manifest-path bench/quality/Cargo.toml
+          python3 bench/quality/fetch_models.py
+      - name: Evaluate both engines on the same runner
+        run: |
+          for pair in en-ja ja-en; do
+            bench/quality/target/release/tirgo-quality bench/quality/models "${pair%-*}" "${pair#*-}" "bench/quality/$pair.tsv" 2 > "results/$pair-tiny.tsv"
+            python3 bench/quality/opus.py "$pair" "results/$pair-opus.tsv"
+            { cat "results/$pair-tiny.tsv"; tail -n +2 "results/$pair-opus.tsv"; } > "results/$pair-combined.tsv"
+          done
+          python3 bench/quality/summarize.py results/*-combined.tsv | tee results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quantized-model-results
+          path: results/
