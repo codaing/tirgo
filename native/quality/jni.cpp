@@ -13,9 +13,9 @@ extern "C" JNIEXPORT jlong JNICALL Java_app_tirgo_engine_QualityNative_load(JNIE
     try { return reinterpret_cast<jlong>(quality_load(input(env, path), threads)); }
     catch (...) { return 0; }
 }
-extern "C" JNIEXPORT jbyteArray JNICALL Java_app_tirgo_engine_QualityNative_translate(JNIEnv *env, jobject, jlong handle, jbyteArray text, jboolean zh) {
+extern "C" JNIEXPORT jbyteArray JNICALL Java_app_tirgo_engine_QualityNative_translate(JNIEnv *env, jobject, jlong handle, jbyteArray text, jboolean zh, jint budget_ms) {
     std::string out;
-    try { out = quality_translate(reinterpret_cast<Quality *>(handle), input(env, text), zh != 0); } catch (...) {}
+    try { out = quality_translate(reinterpret_cast<Quality *>(handle), input(env, text), zh != 0, budget_ms); } catch (...) {}
     auto result = env->NewByteArray(out.size());
     if (result && !out.empty()) env->SetByteArrayRegion(result, 0, out.size(), reinterpret_cast<const jbyte *>(out.data()));
     return result;

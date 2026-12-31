@@ -5,6 +5,7 @@ object Native {
     init { System.loadLibrary("tirgo") }
 
     external fun pinBigCores(): Int
+    external fun pinTranslationCores(): Int
     external fun asrLoad(model: String, vad: String, threads: Int): Long
     external fun asrFree(models: Long)
     external fun asrOpen(models: Long, lang: String, beam: Int): Long

@@ -78,6 +78,8 @@
     <string name="translation_quality">Translation quality</string>
     <string name="quality_fast">Fast</string>
     <string name="quality_high">High quality (1.35 GB)</string>
-    <string name="quality_note">Optional offline Chinese–English model. Preview is fast; speech waits until the sentence ends. Extra storage and RAM required.</string>
+    <string name="quality_note">Auto selects the higher-quality offline model only with enough free RAM. If the large model takes too long, the improved small model translates instead.</string>
     <string name="quality_error">The quality model failed on a translation or could not load. The fast model was used instead.</string>
+    <string name="quality_auto">Auto (recommended)</string>
+    <string name="quality_ram">RAM: %1$.1f GiB total / %2$.1f GiB available. Selected: %3$s</string>
 </resources>

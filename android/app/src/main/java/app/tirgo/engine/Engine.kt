@@ -1,6 +1,7 @@
 package app.tirgo.engine
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
@@ -44,6 +45,9 @@ data class UiState(
     val lines: List<Line> = emptyList(),
     val quality: Boolean = false,
     val qualityError: Boolean = false,
+    val qualityAuto: Boolean = true,
+    val ramGiB: Float = 0f,
+    val availableGiB: Float = 0f,
 )
 
 /**
@@ -72,7 +76,7 @@ class Engine private constructor(private val context: Context) {
     private class Clip(val mine: Boolean, val live: Boolean, val pcm: FloatArray, val epoch: Int, val at: Long)
 
     private val settings = Settings(context)
-    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome, quality = it.quality && it.pair.isChineseEnglish()) })
+    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome, qualityAuto = it.quality) })
     val state: StateFlow<UiState> = ui
 
     private val store = ModelStore(context)
@@ -97,12 +101,19 @@ class Engine private constructor(private val context: Context) {
 
     private val loader = java.util.concurrent.Executors.newSingleThreadExecutor()
     private var started = false
-    private var workingQuality = false
+    private val memory = context.getSystemService(ActivityManager::class.java)
+    private fun ram() = ActivityManager.MemoryInfo().also(memory::getMemoryInfo)
+    private fun chooseQuality(): Boolean {
+        val m = ram()
+        val selected = DeviceQuality.choose(settings.quality, settings.pair.isChineseEnglish(), m.totalMem, m.availMem, m.threshold, m.lowMemory, memory.isLowRamDevice)
+        ui.update { it.copy(quality = selected, qualityAuto = settings.quality, ramGiB = m.totalMem.toFloat() / DeviceQuality.GIB, availableGiB = m.availMem.toFloat() / DeviceQuality.GIB) }
+        return selected
+    }
     private var working: Pair? = null // the last languages that loaded
 
     init { if (settings.welcomed) loader.execute { prepare() } }
 
-    private fun missing() = settings.pair.let { store.missing(setOf(it.mine.code, it.theirs.code), settings.quality) }
+    private fun missing() = settings.pair.let { store.missing(setOf(it.mine.code, it.theirs.code), ui.value.quality) }
     fun downloadMb(lang: Lang) = store.downloadMb(lang.code)
 
     /** Main thread. Listening goes on in the new languages by itself (see [autoListen]). */
@@ -112,15 +123,14 @@ class Engine private constructor(private val context: Context) {
         setListening(false)
         epoch.incrementAndGet()
         settings.pair = pair
-        if (!pair.isChineseEnglish()) settings.quality = false
         settings.welcomed = true
-        ui.update { it.copy(pair = pair, phase = Phase.Loading, quality = settings.quality, qualityError = false) }
+        ui.update { it.copy(pair = pair, phase = Phase.Loading, quality = false, qualityError = false) }
         loader.execute { prepare() }
     }
 
     fun goBack() {
-        val old = working ?: return
-        if (old == settings.pair) setQuality(workingQuality) else setPair(old)
+        val old = working ?: run { setQuality(false); return }
+        if (old == settings.pair) setQuality(false) else setPair(old)
     }
 
     fun setQuality(on: Boolean) {
@@ -130,7 +140,7 @@ class Engine private constructor(private val context: Context) {
         setListening(false)
         epoch.incrementAndGet()
         settings.quality = on
-        ui.update { it.copy(quality = on, qualityError = false, phase = Phase.Loading) }
+        ui.update { it.copy(qualityAuto = on, qualityError = false, phase = Phase.Loading) }
         loader.execute { prepare() }
     }
 
@@ -151,9 +161,10 @@ class Engine private constructor(private val context: Context) {
 
     private fun prepare() {
         try {
+            chooseQuality()
             val missing = missing()
             if (missing.isEmpty()) load()
-            else ui.update { it.copy(phase = Phase.NeedsModels, canGoBack = working != null, error = null, spaceMb = 0, downloadMb = (missing.sumOf { m -> m.download } / 1_000_000).toInt()) }
+            else ui.update { it.copy(phase = Phase.NeedsModels, canGoBack = working != null || ui.value.quality, error = null, spaceMb = 0, downloadMb = (missing.sumOf { m -> m.download } / 1_000_000).toInt()) }
         } catch (e: Exception) { failed(e) }
     }
 
@@ -196,7 +207,7 @@ class Engine private constructor(private val context: Context) {
         val dir = store.dir
         val ready = java.util.concurrent.CountDownLatch(2)
         fun stage(name: String, body: (Int) -> Unit) = thread(name = name) {
-            try { body(Native.pinBigCores()) } catch (e: Exception) { failed(e) }
+            try { body(if (name == "translate") Native.pinTranslationCores() else Native.pinBigCores()) } catch (e: Exception) { failed(e) }
         }
         if (!started) {
             started = true
@@ -206,14 +217,13 @@ class Engine private constructor(private val context: Context) {
             thread(name = "play") { play() }
         }
         val pair = settings.pair
-        val quality = settings.quality && pair.isChineseEnglish()
+        val quality = ui.value.quality && pair.isChineseEnglish()
         toTranslate.clear()
         input += Input.Load(pair) { ready.countDown() }
         toTranslate += Work.Load(pair, quality) { ready.countDown() }
         toSpeak += Work.Load(pair) {} // the voice takes longer; what it should say waits for it
         ready.await()
         working = pair
-        workingQuality = settings.quality
         store.removeOld()
         if (pair == settings.pair) ui.update { it.copy(phase = Phase.Ready, error = null, headphones = speaker.headphones() != null) }
     }
@@ -384,11 +394,9 @@ class Engine private constructor(private val context: Context) {
                             quality = QualityTranslator(File(dir, "Hy-MT3-1.8B-Q4_K_M.gguf"), threads)
                         } catch (e: Exception) {
                             Log.w(TAG, "quality backend unavailable; using tinytranslate", e)
-                            settings.quality = false
                             ui.update { it.copy(quality = false, qualityError = true) }
                         } catch (e: LinkageError) {
                             Log.w(TAG, "quality backend unavailable; using tinytranslate", e)
-                            settings.quality = false
                             ui.update { it.copy(quality = false, qualityError = true) }
                         }
                     }
@@ -401,12 +409,23 @@ class Engine private constructor(private val context: Context) {
             val tr = loaded.getValue(j.from)
             val t: String
             val say: String
+            if (!j.final && j.epoch != epoch.get()) continue
+            if (quality != null && j.final) {
+                val m = ram()
+                if (DeviceQuality.underPressure(m.availMem, m.threshold, m.lowMemory)) {
+                    quality.close()
+                    quality = null
+                    ui.update { it.copy(quality = false, qualityError = true) }
+                }
+            }
             if (quality != null && j.final && !j.live && j.id != live) {
-                val better = try { quality.translate(j.text, j.to.code) } catch (e: Exception) {
+                val budget = DeviceQuality.remainingMs((System.nanoTime() - j.at) / 1_000_000)
+                val began = System.nanoTime()
+                val better = try { if (budget < 300 || j.epoch != epoch.get()) "" else quality.translate(j.text, j.to.code, budget) } catch (e: Exception) {
                     Log.w(TAG, "quality translation failed; using tinytranslate", e)
                     ""
                 }
-                if (better.isBlank()) ui.update { it.copy(qualityError = true) }
+                Log.i(TAG, "quality final: ${(System.nanoTime() - began) / 1_000_000} ms; fallback=${better.isBlank()}")
                 t = better.ifBlank { Native.mtTranslate(tr, j.text, 4, 0) }
                 say = t
             } else if (j.live || j.id == live) { // what was already said stays, whatever changed since
@@ -419,16 +438,16 @@ class Engine private constructor(private val context: Context) {
                 say = t
             }
             ui.update { s -> s.copy(lines = s.lines.map { if (it.id == j.id && !it.done) it.copy(target = t, done = j.final) else it }) }
-            if (j.aloud && j.to.voice != null && say.any { it.isLetterOrDigit() }) for (p in split(say)) toSpeak += Job(j.from, j.to, j.id, j.mine, p, true, true, j.live, j.epoch, j.at)
+            if (j.aloud && j.epoch == epoch.get() && j.to.voice != null && say.any { it.isLetterOrDigit() }) for (p in split(say, ui.value.quality)) toSpeak += Job(j.from, j.to, j.id, j.mine, p, true, true, j.live, j.epoch, j.at)
         }
     }
 
     /** The voices take about 300 letters at a time (Supertonic 120 of Japanese or Korean); shorter pieces are also heard sooner. */
-    private fun split(text: String): List<String> {
+    private fun split(text: String, responsive: Boolean = false): List<String> {
         val out = ArrayList<String>()
         for (s in text.split(Regex("(?<=[.!?…؟।])\\s+|(?<=[。！？])"))) {
             var rest = s.trim()
-            val max = if (rest.any { it in '\u3040'..'\u30ff' || it in '\uac00'..'\ud7a3' }) 100 else 160
+            val max = if (responsive && rest.length > 90) 90 else if (rest.any { it in '\u3040'..'\u30ff' || it in '\uac00'..'\ud7a3' }) 100 else 160
             while (rest.length > max) {
                 val cut = rest.take(max).indexOfLast { it in ",、،" }.takeIf { it > max / 4 } ?: rest.lastIndexOf(' ', max).takeIf { it > 0 } ?: max
                 out += rest.take(cut + 1).trim(); rest = rest.drop(cut + 1).trim()

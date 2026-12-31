@@ -1,6 +1,7 @@
 #include "quality.hpp"
 #include "llama.h"
 #include <algorithm>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -28,8 +29,20 @@ Quality *quality_load(const std::string &path, int threads) {
 }
 void quality_free(Quality *q) { delete q; }
 
-std::string quality_translate(Quality *q, const std::string &source, bool to_chinese) {
+std::string quality_translate(Quality *q, const std::string &source, bool to_chinese, int budget_ms) {
     if (!q || source.empty() || source.size() > 2500 || source.find("<｜hy_") != std::string::npos) return {};
+    using Clock = std::chrono::steady_clock;
+    auto deadline = Clock::now() + std::chrono::milliseconds(budget_ms);
+    struct AbortGuard {
+        llama_context *ctx;
+        ~AbortGuard() { llama_set_abort_callback(ctx, nullptr, nullptr); }
+    } guard{q->ctx};
+    if (budget_ms > 0) {
+        llama_set_abort_callback(q->ctx, [](void *data) -> bool {
+            return Clock::now() >= *static_cast<const Clock::time_point *>(data);
+        }, &deadline);
+    }
+    const auto expired = [&] { return budget_ms > 0 && Clock::now() >= deadline; };
     const auto *vocab = llama_model_get_vocab(q->model);
     // The pinned Hy-MT3 model's single-user chat template, no system prompt.
     const std::string target = to_chinese ? "中文" : "英语";
@@ -48,6 +61,7 @@ std::string quality_translate(Quality *q, const std::string &source, bool to_chi
     for (auto id : tokens) llama_sampler_accept(sampler.get(), id);
     std::string out;
     for (int i = 0; i < 192; ++i) {
+        if (expired()) return {};
         auto id = llama_sampler_sample(sampler.get(), q->ctx, -1);
         if (llama_vocab_is_eog(vocab, id)) return out;
         char piece[512];
