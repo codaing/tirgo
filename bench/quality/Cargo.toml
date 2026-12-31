@@ -1,0 +1,11 @@
+[package]
+name = "tirgo-quality"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tinytranslate = { path = "../../third_party/tinytranslate" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
