@@ -1,0 +1,45 @@
+name: Validate Q3 Chinese English model on original cases
+on:
+  push:
+    branches: [quality-chinese-q3-validation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [Q3_K_M]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare inference runtime
+        run: |
+          python -m pip install huggingface_hub==0.30.2
+          curl -fL --retry 3 -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b12721/llama-b12721-bin-ubuntu-x64.tar.gz
+          echo 'ab56524ce899526e51c04e77f089a5792c59282b49736b239900970d3947be47  llama.tar.gz' | sha256sum -c -
+          mkdir llama
+          tar -xf llama.tar.gz -C llama
+      - name: Test quantization and style prompts on holdout
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          server=$(find "$PWD/llama" -type f -name llama-server -print -quit)
+          quantize=$(find "$PWD/llama" -type f -name llama-quantize -print -quit)
+          test -n "$server"
+          test -n "$quantize"
+          export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
+          python3 bench/quality/compact_hy.py "$server" "$quantize" "$VARIANT"
+          python3 bench/quality/summarize.py results/*.tsv | tee results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chinese-q3-original-${{ matrix.variant }}
+          path: results/

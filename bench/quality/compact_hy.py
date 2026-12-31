@@ -12,12 +12,14 @@ original=pathlib.Path(hf_hub_download(repo,file,revision=revision))
 def sha(path):
     with path.open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
 source_sha=sha(original)
+assert source_sha=="03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8"
 if variant=="Q4_K_M":
     assert source_sha=="bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942"
     model=original
 else:
     model=pathlib.Path(f"compact-{variant}.gguf")
     subprocess.run([quantize_path,"--allow-requantize",str(original),str(model),variant,"2"],check=True)
+assert sha(model)=="8b7747602b7ac07a20f4586dc73ac0c1949a2f8d99258de7922e2488980de33d", "requantized model hash differs from holdout run"
 (out/"model.json").write_text(json.dumps({"repo":repo,"revision":revision,"source":file,"source_sha256":source_sha,"quantization":variant,"bytes":model.stat().st_size,"sha256":sha(model),"runtime":"b12721","threads":2},indent=2))
 url="http://127.0.0.1:8080"
 def request(path,payload=None):
@@ -43,7 +45,7 @@ with (out/"server.log").open("w") as log:
             except OSError: time.sleep(1)
         else: raise RuntimeError("server not ready")
         for pair in ("zh-en","en-zh"):
-            with (root/f"{pair}-holdout.tsv").open(encoding="utf-8") as f:
+            with (root/f"{pair}.tsv").open(encoding="utf-8") as f:
                 cases=list(csv.DictReader(f,delimiter="\t"))
             translate(pair,cases[0]["source"],False)
             with (out/f"{pair}-{variant}.tsv").open("w",encoding="utf-8",newline="") as f:
