@@ -15,7 +15,7 @@ Quality *quality_load(const std::string &path, int threads) {
     auto q = std::make_unique<Quality>();
     auto mp = llama_model_default_params();
     mp.n_gpu_layers = 0;
-    mp.use_mmap = true;
+    mp.load_mode = LLAMA_LOAD_MODE_MMAP;
     q->model = llama_model_load_from_file(path.c_str(), mp);
     if (!q->model) return nullptr;
     auto cp = llama_context_default_params();
