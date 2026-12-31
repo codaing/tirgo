@@ -1,0 +1,77 @@
+name: Chinese English translation quality
+on:
+  push:
+    branches: [quality-chinese]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chinese-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tiny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare baseline engine and weights
+        run: |
+          mkdir -p third_party results
+          git init -q third_party/tinytranslate
+          git -C third_party/tinytranslate fetch --depth 1 https://github.com/dkaraush/tinytranslate 7a5531ca12c0712394664dd7dc9f94d888c9a6c5
+          git -C third_party/tinytranslate checkout FETCH_HEAD
+          git -C third_party/tinytranslate apply ../../native/patches/tinytranslate-prefix.patch
+          git show a3af110454022d1a2da4c16b6a020b325745f76a:native/src/live.rs > bench/quality/src/original.rs
+          cargo test --manifest-path bench/quality/Cargo.toml
+          cargo build --release --manifest-path bench/quality/Cargo.toml
+          python3 bench/quality/fetch_models.py
+      - name: Benchmark tinytranslate on Chinese
+        run: |
+          for pair in zh-en en-zh; do
+            bench/quality/target/release/tirgo-quality bench/quality/models "${pair%-*}" "${pair#*-}" "bench/quality/$pair.tsv" 2 > "results/$pair-tiny.tsv"
+          done
+          python3 bench/quality/summarize.py results/*-tiny.tsv | tee results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chinese-tinytranslate
+          path: results/
+  hunyuan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [hy15-2bit, hy3-q4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare verified llama.cpp CPU binary
+        run: |
+          python -m pip install huggingface_hub==0.30.2
+          curl -fL --retry 3 -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b12721/llama-b12721-bin-ubuntu-x64.tar.gz
+          echo 'ab56524ce899526e51c04e77f089a5792c59282b49736b239900970d3947be47  llama.tar.gz' | sha256sum -c -
+          mkdir llama
+          tar -xf llama.tar.gz -C llama
+      - name: Test standalone and contextual translation
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          server=$(find "$PWD/llama" -type f -name llama-server -print -quit)
+          test -n "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
+          python3 bench/quality/chinese_hy.py "$server" "$VARIANT"
+          python3 bench/quality/summarize.py results/*.tsv | tee results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chinese-${{ matrix.variant }}
+          path: results/

@@ -1,0 +1,3 @@
+# Mandarin Chinese / English quality experiment
+
+40 original conversation cases, 20 per direction; eight have prior-turn context. Compare tinytranslate and three streaming policies with Tencent Hy-MT1.5 1.8B 2-bit and Hy-MT3 1.8B Q4. Use documented Chinese-language prompts, and A/B prior context on ambiguous cases. Model revisions, hashes and bytes recorded. CPU-only, two threads; separate runners mean latency comparisons are indicative, not controlled. The single-reference chrF is diagnostic only, especially with contextual examples. Review idioms, negation, amounts, omissions, pronouns and register manually. No models integrated into Android. No user data sent to external inference services. For Android adoption, test ARM64 and review licenses.

@@ -20,11 +20,11 @@ fn main() {
     println!("id\tmode\tms\tfirst_partial\tspoken\thypothesis\treference");
     for line in cases.lines().skip(1).filter(|l| !l.is_empty()) {
         let fields: Vec<_> = line.split('\t').collect();
-        assert_eq!(fields.len(), 4);
+        assert!(fields.len() >= 4);
         let (id, source, reference, partials) = (fields[0], fields[1], fields[2], fields[3]);
         let _ = tr.translate(source, false);
-        for beam in [1, 4, 6, 8] {
-            for _ in 0..3 {
+        for beam in [1, 4] {
+            for _ in 0..2 {
                 let start = Instant::now();
                 let t = tr.translate_with_options(source, TranslateOptions { beam, ..Default::default() });
                 println!("{id}\tbeam{beam}\t{:.3}\t-\t\t{}\t{reference}", start.elapsed().as_secs_f64()*1000., clean(&t));

@@ -4,7 +4,7 @@ root = pathlib.Path(__file__).resolve().parents[2]
 manifest = json.loads((root / "android/app/src/main/assets/models.json").read_text())
 out = root / "bench/quality/models"
 out.mkdir(parents=True, exist_ok=True)
-names = {"core.ttpack"} | {f"{lang}{suffix}.ttpack" for lang in ("en", "ja") for suffix in ("", "_in", "_out")}
+names = {"core.ttpack"} | {f"{lang}{suffix}.ttpack" for lang in ("en", "zh") for suffix in ("", "_in", "_out")}
 for item in manifest:
     name = item["name"]
     if name not in names:
