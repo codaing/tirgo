@@ -46,6 +46,7 @@ data class UiState(
     val quality: Boolean = false,
     val qualityError: Boolean = false,
     val qualityAuto: Boolean = true,
+    val chineseVoice: Boolean = false,
     val ramGiB: Float = 0f,
     val availableGiB: Float = 0f,
 )
@@ -391,6 +392,8 @@ class Engine private constructor(private val context: Context) {
                         quality = null
                     } else if (quality == null) {
                         try {
+                            val m = ram()
+                            check(DeviceQuality.choose(true, true, m.totalMem, m.availMem, m.threshold, m.lowMemory, memory.isLowRamDevice)) { "Not enough RAM for quality model" }
                             quality = QualityTranslator(File(dir, "Hy-MT3-1.8B-Q4_K_M.gguf"), threads)
                         } catch (e: Exception) {
                             Log.w(TAG, "quality backend unavailable; using tinytranslate", e)
@@ -438,7 +441,7 @@ class Engine private constructor(private val context: Context) {
                 say = t
             }
             ui.update { s -> s.copy(lines = s.lines.map { if (it.id == j.id && !it.done) it.copy(target = t, done = j.final) else it }) }
-            if (j.aloud && j.epoch == epoch.get() && j.to.voice != null && say.any { it.isLetterOrDigit() }) for (p in split(say, ui.value.quality)) toSpeak += Job(j.from, j.to, j.id, j.mine, p, true, true, j.live, j.epoch, j.at)
+            if (j.aloud && j.epoch == epoch.get() && (j.to.voice != null || j.to.code == "zh") && say.any { it.isLetterOrDigit() }) for (p in split(say, ui.value.quality)) toSpeak += Job(j.from, j.to, j.id, j.mine, p, true, true, j.live, j.epoch, j.at)
         }
     }
 
@@ -461,9 +464,14 @@ class Engine private constructor(private val context: Context) {
 
     private fun speak(dir: File, threads: Int) {
         val voices = HashMap<Voice, Tts>()
+        var mandarin: OfflineMandarinVoice? = null
         while (true) {
             val j = when (val w: Work = toSpeak.take()) {
                 is Work.Load -> {
+                    if (listOf(w.pair.mine, w.pair.theirs).any { it.code == "zh" }) {
+                        if (mandarin == null) mandarin = OfflineMandarinVoice(context)
+                        ui.update { it.copy(chineseVoice = mandarin?.available == true) }
+                    } else { mandarin?.close(); mandarin = null; ui.update { it.copy(chineseVoice = false) } }
                     val languages = listOf(w.pair.mine, w.pair.theirs).filter { it.voice != null }.distinctBy { it.voice }
                     (voices.keys - languages.map { it.voice }.toSet()).forEach { voices.remove(it)!!.close() }
                     for (l in languages) voices.getOrPut(l.voice!!) {
@@ -477,6 +485,15 @@ class Engine private constructor(private val context: Context) {
                 is Job -> w
             }
             if (j.epoch != epoch.get()) continue
+            if (j.to.code == "zh") {
+                try {
+                    val pcm = mandarin?.synthesize(j.text) { j.epoch != epoch.get() }
+                    ui.update { it.copy(chineseVoice = mandarin?.available == true) }
+                    if (pcm != null && pcm.isNotEmpty() && j.epoch == epoch.get())
+                        toPlay.put(Clip(j.mine, false, pcm, j.epoch, j.at))
+                } catch (ex: Exception) { Log.w(TAG, "offline Mandarin voice unavailable", ex) }
+                continue
+            }
             val tts = voices[j.to.voice] ?: continue // said before the languages changed
             try {
                 tts.voice = ui.value.voice

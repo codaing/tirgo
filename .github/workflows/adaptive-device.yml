@@ -53,7 +53,7 @@ jobs:
           python-version: '3.11'
       - name: Test RAM and timeout policy
         run: |
-          kotlinc android/app/src/main/java/app/tirgo/engine/DeviceQuality.kt tests/DeviceQualityTest.kt -include-runtime -d /tmp/device-quality-tests.jar
+          kotlinc android/app/src/main/java/app/tirgo/engine/DeviceQuality.kt android/app/src/main/java/app/tirgo/engine/MandarinWave.kt tests/DeviceQualityTest.kt -include-runtime -d /tmp/device-quality-tests.jar
           java -jar /tmp/device-quality-tests.jar
       - name: Build native quality bridge
         run: |

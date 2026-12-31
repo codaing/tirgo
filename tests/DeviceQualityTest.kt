@@ -1,4 +1,6 @@
 package app.tirgo.engine
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 fun main() {
     val g = DeviceQuality.GIB
     check(!DeviceQuality.choose(true, true, 4*g, 3*g, g/4, false, false))
@@ -12,5 +14,11 @@ fun main() {
     check(!DeviceQuality.underPressure(2*g, g/4, false))
     check(DeviceQuality.remainingMs(3000) == 1000)
     check(DeviceQuality.remainingMs(5000) == 0)
-    println("11 RAM and timeout checks passed")
+    val b=ByteBuffer.allocate(48).order(ByteOrder.LITTLE_ENDIAN)
+    b.put("RIFF".toByteArray()).putInt(40).put("WAVEfmt ".toByteArray()).putInt(16)
+        .putShort(1).putShort(1).putInt(22050).putInt(44100).putShort(2).putShort(16)
+        .put("data".toByteArray()).putInt(4).putShort(0).putShort(16384)
+    check(MandarinWave.decode(b.array(), 44100)?.size == 4)
+    check(MandarinWave.decode(ByteArray(48), 44100) == null)
+    println("13 RAM, timeout and WAV checks passed")
 }

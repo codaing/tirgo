@@ -86,6 +86,7 @@ import app.tirgo.update.UpdateState
                 Choice(stringResource(R.string.translation_quality), listOf(false, true), s.qualityAuto, { stringResource(if (it) R.string.quality_auto else R.string.quality_fast) }) {
                     if (it != s.qualityAuto) { close(); act.setQuality(it) }
                 }
+                Text(stringResource(if (s.chineseVoice) R.string.chinese_voice_ready else R.string.chinese_voice_missing), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
                 Text(stringResource(R.string.quality_ram, s.ramGiB, s.availableGiB, stringResource(if (s.quality) R.string.quality_high else R.string.quality_fast)), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
                 Text(stringResource(if (s.qualityError) R.string.quality_error else R.string.quality_note), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
             }
