@@ -2,6 +2,7 @@
 #[path = "../../../native/src/live.rs"]
 mod candidate;
 mod original;
+mod adaptive;
 use std::{path::Path, sync::Arc, time::Instant};
 use tinytranslate::{SharedCore, TranslateOptions, Translator};
 
@@ -31,10 +32,12 @@ fn main() {
         }
         let mut old = original::Live::default();
         let mut new = candidate::Live::default();
+        let mut adapt = adaptive::Live::default();
         let mut old_update = |s: &str, d: bool| old.update(&tr, s, d, 0);
         let mut new_update = |s: &str, d: bool| new.update(&tr, s, d, 0);
-        let updates: [(&str, &mut dyn FnMut(&str, bool) -> (String, String)); 2] = [
-            ("original", &mut old_update), ("candidate", &mut new_update)
+        let mut adaptive_update = |s: &str, d: bool| adapt.update(&tr, s, d, 0);
+        let updates: [(&str, &mut dyn FnMut(&str, bool) -> (String, String)); 3] = [
+            ("original", &mut old_update), ("candidate", &mut new_update), ("adaptive", &mut adaptive_update)
         ];
         for (mode, update) in updates {
             let mut spoken = Vec::new();

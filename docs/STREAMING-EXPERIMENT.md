@@ -1,0 +1,3 @@
+# Adaptive streaming experiment
+
+The first 16-case benchmark found the conservative candidate preserved a reservation's meaning but eliminated early speech for all eight Japanese-to-English test cases. Compare three policies on 24 cases: original, conservative candidate, and adaptive. Adaptive allows two distinct agreeing translations when source text has a clause punctuation mark, and allows punctuation-delimited CJK output chunks with minimum retained/held character counts. This policy is in the benchmark only, not the shipping JNI. The punctuation heuristic does not prove semantic completeness. Compare raw hypotheses, spoken chunks, first partial indices and semantic errors before considering adoption. The new cases include multi-clause speech and source revisions.
