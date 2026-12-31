@@ -9,3 +9,6 @@ export RUSTFLAGS="--remap-path-prefix=$(cd .. && pwd)=/tirgo --remap-path-prefix
 rm -rf $OUT # nothing left over from an earlier build
 cargo ndk -t arm64-v8a -P 31 -o $OUT build --release
 rm -f $OUT/arm64-v8a/libtinytranslate.so # already linked into libtirgo.so
+
+cd ..
+bash scripts/build-quality.sh

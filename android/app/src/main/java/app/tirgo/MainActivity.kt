@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
             },
             listen = ::listen, press = engine::press, release = engine::release,
             setPair = engine::setPair, goBack = engine::goBack, setVoice = engine::setVoice, setLiveHear = engine::setLiveHear, setLiveTalk = engine::setLiveTalk, downloadMb = engine::downloadMb,
+            setQuality = engine::setQuality,
             setAppLanguage = { AppSettings(this).ui = it; recreate() },
             setUpdates = { on ->
                 if (!on || updater.state.value.allowed) updater.turn(on) else {
