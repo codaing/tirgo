@@ -81,4 +81,10 @@
     <string name="quality_high">איכות גבוהה (1.35 GB)</string>
     <string name="quality_note">איכות גבוהה לסינית ואנגלית. התרגום הקולי ממתין לסוף המשפט. מומלץ מכשיר עם זיכרון פנוי רב.</string>
     <string name="quality_error">המודל לא הצליח לתרגם. נעשה שימוש במודל המהיר.</string>
+    <string name="quality_auto">אוטומטי</string>
+    <string name="quality_ram">זיכרון: %1$.1f GiB / %2$.1f GiB פנוי. מודל: %3$s</string>
+    <string name="chinese_voice_ready">קול סיני לא מקוון זמין.</string>
+    <string name="chinese_voice_missing">דיבור בסינית דורש התקנת קול סיני לא מקוון בהגדרות המכשיר.</string>
+    <string name="quality_fallback">התרגום האחרון השתמש במודל הקטן כדי למנוע המתנה ממושכת.</string>
+    <string name="chinese_voice_device">קול המכשיר</string>
 </resources>

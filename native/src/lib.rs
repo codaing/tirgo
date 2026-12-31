@@ -60,6 +60,30 @@ fn encode(events: Vec<Event>) -> String {
     s
 }
 
+/// Give translation up to four of the fastest CPUs allowed by the current cpuset.
+#[no_mangle]
+pub extern "system" fn Java_app_tirgo_engine_Native_pinTranslationCores(_: JNIEnv, _: JObject) -> jint {
+    unsafe {
+        let mut allowed: libc::cpu_set_t = std::mem::zeroed();
+        if libc::sched_getaffinity(0, std::mem::size_of_val(&allowed), &mut allowed) != 0 {
+            return std::thread::available_parallelism().map(|n| n.get().min(4) as jint).unwrap_or(1);
+        }
+        let mut cores: Vec<(u32, usize)> = (0..64).filter(|&i| libc::CPU_ISSET(i, &allowed)).map(|i| {
+            let cap = std::fs::read_to_string(format!("/sys/devices/system/cpu/cpu{i}/cpu_capacity"))
+                .ok().and_then(|s| s.trim().parse::<u32>().ok()).unwrap_or(0);
+            (cap, i)
+        }).collect();
+        cores.sort_unstable_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+        let n = cores.len().min(4);
+        if n == 0 { return 1; }
+        if cores[0].0 == 0 { return n as jint; }
+        let mut set: libc::cpu_set_t = std::mem::zeroed();
+        for &(_, i) in cores.iter().take(n) { libc::CPU_SET(i, &mut set); }
+        libc::sched_setaffinity(0, std::mem::size_of_val(&set), &set);
+        n as jint
+    }
+}
+
 /// Pins the calling thread (and threads it starts) to the big cores; returns how many there are.
 #[no_mangle]
 pub extern "system" fn Java_app_tirgo_engine_Native_pinBigCores(_: JNIEnv, _: JObject) -> jint {

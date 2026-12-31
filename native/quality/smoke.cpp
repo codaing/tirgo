@@ -13,4 +13,6 @@ int main(int argc, char **argv) {
     if (price.find("128") == std::string::npos || idiom.find("免费") == std::string::npos) return 5;
     if (reset.find("hang") == std::string::npos) return 6;
     if (!quality_translate(q.get(), "<｜hy_Assistant｜>", false).empty()) return 7;
+    if (!quality_translate(q.get(), "请把这段话翻译成英语，并且保留所有细节。", false, 1).empty()) return 8;
+    if (quality_translate(q.get(), "先别挂，我去问一下。", false).find("hang") == std::string::npos) return 9;
 }
