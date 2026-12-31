@@ -1,0 +1,3 @@
+# CAT-Translate 0.8B Q4
+
+Experiment only: the MIT-licensed CAT-Translate model is specialized for Japanese/English. Test the community Q4_K_M GGUF export with a checksum-pinned llama.cpp b6500 CPU binary. Apply the original model's chat prompt and template, run deterministic sentence-final inference on the same cases and runner as tinytranslate. Record exact model revision, file bytes and latency. This is substantially larger than tinytranslate and may be unsuitable for live partials; consider an optional backend only if it passes semantic and ARM64 performance tests. The server is bound to localhost for CI and not used by the Android app.
