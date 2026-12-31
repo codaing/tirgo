@@ -4,11 +4,12 @@ from huggingface_hub import model_info, hf_hub_download
 
 server_path, variant = sys.argv[1:]
 specs = {
-    "hy15-2bit": ("tencent/Hy-MT1.5-1.8B-2bit-GGUF", "Hy-MT1.5-1.8B-2bit.gguf"),
+    "hy15-q4": ("tencent/HY-MT1.5-1.8B-GGUF", "Q4_K_M.gguf"),
     "hy3-q4": ("tencent/Hy-MT3-1.8B-GGUF", "Hy-MT3-1.8B-Q4_K_M.gguf"),
 }
 repo, name = specs[variant]
 info = model_info(repo)
+name, = [f.rfilename for f in info.siblings if f.rfilename.lower().endswith(name.lower())]
 model = pathlib.Path(hf_hub_download(repo, name, revision=info.sha))
 out = pathlib.Path("results"); out.mkdir(exist_ok=True)
 with model.open("rb") as f:
