@@ -50,7 +50,7 @@ import app.tirgo.update.UpdateState
 
 class Actions(val download: () -> Unit, val allowMic: () -> Unit, val listen: (Boolean) -> Unit, val press: () -> Unit, val release: () -> Unit,
     val setPair: (Pair) -> Unit, val goBack: () -> Unit, val setVoice: (String) -> Unit, val setLiveHear: (Boolean) -> Unit, val setLiveTalk: (Boolean) -> Unit, val downloadMb: (Lang) -> Int,
-    val setAppLanguage: (String) -> Unit, val setUpdates: (Boolean) -> Unit, val update: () -> Unit, val openProject: () -> Unit, val openCredits: () -> Unit, val setQuality: (Boolean) -> Unit = {})
+    val setAppLanguage: (String) -> Unit, val setUpdates: (Boolean) -> Unit, val update: () -> Unit, val openProject: () -> Unit, val openCredits: () -> Unit, val setQuality: (String) -> Unit = {})
 
 @Composable internal fun name(l: Lang) = l.name(LocalConfiguration.current.locales[0])
 

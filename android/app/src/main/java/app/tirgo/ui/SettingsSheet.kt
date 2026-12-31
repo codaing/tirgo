@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -57,6 +59,7 @@ import app.tirgo.update.UpdateState
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable internal fun SettingsSheet(s: UiState, u: UpdateState, act: Actions, close: () -> Unit) {
     val p = LocalPalette.current
+    var confirmForce by rememberSaveable { mutableStateOf(false) }
     var mine by rememberSaveable { mutableStateOf(s.pair.mine) }
     var theirs by rememberSaveable { mutableStateOf(s.pair.theirs) }
     val done = { close(); act.setPair(Pair(mine, theirs)) }
@@ -76,6 +79,13 @@ import app.tirgo.update.UpdateState
         }
     }
 
+    if (confirmForce) AlertDialog(
+        onDismissRequest = { confirmForce = false },
+        title = { Text(stringResource(R.string.quality_force)) },
+        text = { Text(stringResource(R.string.quality_force_warning)) },
+        confirmButton = { TextButton(onClick = { confirmForce = false; close(); act.setQuality("force") }) { Text(stringResource(R.string.quality_force)) } },
+        dismissButton = { TextButton(onClick = { confirmForce = false }) { Text(stringResource(android.R.string.cancel)) } }
+    )
     ModalBottomSheet(done, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = p.ground, contentColor = p.ink,
         scrimColor = Color.Black.copy(alpha = .5f), dragHandle = { Box(Modifier.padding(top = 12.dp).size(36.dp, 4.dp).background(p.line, CircleShape)) }) {
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp).padding(bottom = 20.dp)) {
@@ -83,8 +93,8 @@ import app.tirgo.update.UpdateState
             LanguageField(stringResource(R.string.my_language), mine, act.downloadMb) { if (it == theirs) theirs = mine; mine = it }
             LanguageField(stringResource(R.string.their_language), theirs, act.downloadMb) { if (it == mine) mine = theirs; theirs = it }
             if (setOf(s.pair.mine.code, s.pair.theirs.code) == setOf("en", "zh") && mine == s.pair.mine && theirs == s.pair.theirs) {
-                Choice(stringResource(R.string.translation_quality), listOf(false, true), s.qualityAuto, { stringResource(if (it) R.string.quality_auto else R.string.quality_fast) }) {
-                    if (it != s.qualityAuto) { close(); act.setQuality(it) }
+                Choice(stringResource(R.string.translation_quality), listOf("fast", "auto", "force"), s.qualityMode, { stringResource(when (it) { "force" -> R.string.quality_force; "auto" -> R.string.quality_auto; else -> R.string.quality_fast }) }) {
+                    if (it != s.qualityMode) { if (it == "force") confirmForce = true else { close(); act.setQuality(it) } }
                 }
                 Text(stringResource(if (s.chineseVoice) R.string.chinese_voice_ready else R.string.chinese_voice_missing), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
                 Text(stringResource(R.string.quality_ram, s.ramGiB, s.availableGiB, stringResource(if (s.quality) R.string.quality_high else R.string.quality_fast)), Modifier.padding(top = 10.dp), fontSize = 14.sp, lineHeight = 20.sp, color = p.soft)
