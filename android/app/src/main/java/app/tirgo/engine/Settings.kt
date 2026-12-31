@@ -1,6 +1,7 @@
 package app.tirgo.engine
 
 import android.content.Context
+import android.content.res.Resources
 
 /** [mine] is spoken by the phone's owner while holding the button, [theirs] by the other side. */
 data class Pair(val mine: Lang, val theirs: Lang)
@@ -26,8 +27,8 @@ class Settings(context: Context) {
     var liveTalk: Boolean
         get() = p.getBoolean("live_talk", false)
         set(v) = p.edit().putBoolean("live_talk", v).apply()
-    /** The app's own language, whatever the phone's: "he" or "en". */
+    /** The saved app language, or the supported system language when unset. */
     var ui: String
-        get() = p.getString("ui", null) ?: "he"
+        get() = resolveUiLanguage(p.getString("ui", null), Resources.getSystem().configuration.locales[0].language)
         set(v) = p.edit().putString("ui", v).apply()
 }
