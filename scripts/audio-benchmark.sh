@@ -11,12 +11,19 @@ trap 'rm -f "$tmp"' EXIT
 ffmpeg -v error -y -i "$audio" -vn -ar 16000 -ac 1 -f s16le "$tmp"
 adb shell am force-stop app.tirgo
 adb shell run-as app.tirgo mkdir -p files/bench
-adb exec-in run-as app.tirgo sh -c 'cat > files/bench/input.pcm' < "$tmp"
+adb exec-in "run-as app.tirgo sh -c 'cat > files/bench/input.pcm'" < "$tmp"
 adb shell run-as app.tirgo rm -f "files/bench/$mode.tsv"
 adb logcat -c
 adb shell am start -n app.tirgo/.AudioBenchActivity --ez high "$high" --ei seconds "$seconds"
 echo "Replay is paced in real time; leave the screen on. Ctrl-C stops log collection, not the device benchmark."
-while ! adb logcat -d -s TirgoAudioBench | grep -qE 'DONE|FAILED'; do sleep 3; done
+sleep 3
+while ! adb logcat -d -s TirgoAudioBench | grep -qE 'DONE|FAILED'; do
+    if ! adb shell pidof app.tirgo >/dev/null; then
+        echo "Benchmark process stopped (possible memory pressure); collecting partial results." >&2
+        break
+    fi
+    sleep 3
+done
 adb logcat -d -s TirgoAudioBench AndroidRuntime:E libc:F
 adb exec-out run-as app.tirgo cat "files/bench/$mode.tsv" > "audio-$mode.tsv"
 python3 scripts/audio-benchmark-summary.py "audio-$mode.tsv"

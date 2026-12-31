@@ -142,7 +142,13 @@ class AudioBenchActivity : Activity() {
                 val pcm = FloatArray(640)
                 while (limitSeconds == 0 || samples < limitSeconds * 16000L) {
                     failure.get()?.let { throw it }
-                    val size = input.readNBytes(bytes, 0, bytes.size)
+                    var size = 0
+                    while (size < bytes.size) {
+                        val read = input.read(bytes, size, bytes.size - size)
+                        if (read < 0) break
+                        if (read == 0) continue
+                        size += read
+                    }
                     if (size == 0) break
                     val n = size / 2
                     if (n == 0) break

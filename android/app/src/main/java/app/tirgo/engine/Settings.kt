@@ -31,6 +31,14 @@ class Settings(context: Context) {
     var qualityMode: String
         get() = p.getString("quality_mode", null) ?: if (p.getBoolean("quality_auto", true)) "auto" else "fast"
         set(v) = p.edit().putString("quality_mode", v).apply()
+    /** Persist a crash-loop guard before starting a potentially memory-heavy native load. */
+    fun beginQualityLoad() { p.edit().putBoolean("quality_loading", true).commit() }
+    fun finishQualityLoad() { p.edit().remove("quality_loading").commit() }
+    fun recoverInterruptedQualityLoad(): Boolean {
+        if (!p.getBoolean("quality_loading", false)) return false
+        p.edit().remove("quality_loading").putString("quality_mode", "fast").commit()
+        return true
+    }
     /** The saved app language, or the supported system language when unset. */
     var ui: String
         get() = resolveUiLanguage(p.getString("ui", null), Resources.getSystem().configuration.locales[0].language)

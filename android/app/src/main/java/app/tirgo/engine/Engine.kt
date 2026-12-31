@@ -78,7 +78,8 @@ class Engine private constructor(private val context: Context) {
     private class Clip(val mine: Boolean, val live: Boolean, val pcm: FloatArray, val epoch: Int, val at: Long)
 
     private val settings = Settings(context)
-    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome, qualityMode = it.qualityMode) })
+    private val recoveredQualityLoad = settings.recoverInterruptedQualityLoad()
+    private val ui = MutableStateFlow(settings.let { UiState(it.pair, it.voice, it.liveHear, it.liveTalk, if (it.welcomed) Phase.Loading else Phase.Welcome, qualityMode = it.qualityMode, qualityError = recoveredQualityLoad) })
     val state: StateFlow<UiState> = ui
 
     private val store = ModelStore(context)
@@ -394,6 +395,7 @@ class Engine private constructor(private val context: Context) {
                         quality = null
                     } else if (quality == null) {
                         try {
+                            settings.beginQualityLoad()
                             val m = ram()
                             check(DeviceQuality.choose(settings.qualityMode, true, m.totalMem, m.availMem, m.threshold, m.lowMemory, memory.isLowRamDevice)) { "Not enough RAM for quality model" }
                             quality = QualityTranslator(File(dir, "Hy-MT3-1.8B-Q4_K_M.gguf"), threads)
@@ -403,6 +405,8 @@ class Engine private constructor(private val context: Context) {
                         } catch (e: LinkageError) {
                             Log.w(TAG, "quality backend unavailable; using tinytranslate", e)
                             ui.update { it.copy(quality = false, qualityError = true) }
+                        } finally {
+                            settings.finishQualityLoad()
                         }
                     }
                     w.done()
